@@ -1,0 +1,41 @@
+#time {
+    display: inline-flex;
+    border-color: black;
+    border-right-width: 800px;
+    border-bottom-width: 3px;
+    border-top-width: 2.5px;
+    border-style: solid;
+
+}
+
+#t1 {
+    display: inline-flex;
+    border-color: red;
+    border-right-width: 1px;
+    border-bottom-width: 3px;
+    border-top-width: 50px;
+    border-style: solid;
+    margin-top: -48px;
+}
+
+#t2 {
+    display: inline-flex;
+    border-color: red;
+    border-right-width: 1px;
+    border-bottom-width: 3px;
+    border-top-width: 50px;
+    border-style: solid;
+    margin-top: -48px;
+    margin-left: 795px;
+}
+
+#f1 {
+    display: inline-flex;
+    border-color: #062773;
+    border-right-width: 1px;
+    border-bottom-width: 3px;
+    border-top-width: 20px;
+    border-style: solid;
+    margin-top: -48px;
+    margin-left: -780px;
+}
