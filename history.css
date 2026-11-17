@@ -30,12 +30,12 @@
 }
 
 #f1 {
-    display: inline-flex;
-    border-color: #062773;
+    position: absolute;
+    border-color: #0051ff;
     border-right-width: 1px;
     border-bottom-width: 3px;
     border-top-width: 20px;
     border-style: solid;
-    margin-top: -48px;
-    margin-left: -780px;
+    margin-left: 30px;
+    margin-top: -59px;
 }
