@@ -1,46 +1,1112 @@
 <!DOCTYPE html>
-<html lang="de-CH">
+<html lang="de">
 <head>
-    <meta charset="utf-8">
-    <title></title>
-    <link rel="stylesheet" href="style.css">
-    <script src="index.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schweiz oder Südkorea?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=Archivo:wdth,wght@75..100,500..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: eine gedruckte Zeitung im Browser – ruhig, belesen, mit Witz im Detail
+   IDEA: die Seite ist eine Ausgabe: Zeitungskopf, Rubriken als «Seiten», Falz, Index, Kolophon
+   PICTURE: Rasterpunkt-Fotos von Zürich und Seoul, eine grosse Schlagzeile mit Negativ-Balken, die 3D-Waage als Bildtafel
+   COLOUR and TYPE: Nachtausgabe anthrazit/creme, Tagesausgabe creme/schwarz, Schmuckfarben als Druckfarben; Newsreader + Archivo
+   LAYOUT: 1200px Satzspiegel, Spalten mit Linien statt Kacheln, feste Leiste unten mit Inhalt, Lesefortschritt und Ausgabe */
+:root{color-scheme:light dark;
+--paper:light-dark(#ece7dc,#252628);--paper2:light-dark(#e2dccf,#2e2f32);--ink:light-dark(#1f1e1c,#e0dcd3);--mute:light-dark(#6a655b,#a29e95);
+--rule:light-dark(rgba(31,30,28,.55),rgba(224,220,211,.5));--hair:light-dark(rgba(31,30,28,.18),rgba(224,220,211,.16));
+--ch:light-dark(#b4483f,#ec8577);--kr:light-dark(#2b7fa6,#62bddc);--link:light-dark(#1d6f95,#6cc3e2);
+--cy:#5bb7d6;--pk:#e889a6;--ye:#e3cf5b;--li:#e6dcf2;--mi:#e5ecdf;--pe:#f7e3c6;--cr:#e0dcd3;
+--serif:Newsreader,Georgia,"Times New Roman",serif;--sans:Archivo,"Arial Narrow",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-ed=day]{color-scheme:light!important}:root[data-ed=night]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 var(--serif);font-optical-sizing:auto;overflow-x:clip;padding-bottom:58px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;font-variation-settings:"opsz" 72}
+p{margin:0}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+img{display:block;max-width:100%}
+.page{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.cap{font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;font-stretch:90%}
+.mute{color:var(--mute)}
+.chc{color:var(--ch)}.krc{color:var(--kr)}
+.rule{border:0;border-top:1px solid var(--rule);margin:0}
+.dots{border:0;border-top:1px dashed var(--rule);margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:var(--sans)}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+.js .rv.in{opacity:1;transform:none}
+/* Halbton-Bilder */
+.ht{position:relative;overflow:hidden;background:var(--paper2)}
+.ht img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.3) saturate(.8) contrast(1.06) brightness(1.03)}
+.ht::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(70,45,20,.28) 100%),linear-gradient(rgba(255,236,200,.06),rgba(255,236,200,.06))}
+.figcap{font:14px/1.4 var(--serif);font-style:italic;color:var(--mute);margin-top:8px}
+/* Kopf */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding-top:14px;align-items:flex-start}
+.opts{margin-left:auto;display:flex;gap:6px;align-items:center}
+.opts button{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:none;border:1px solid var(--rule);padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:32px}
+.opts button:hover{background:var(--ink);color:var(--paper)}
+.opts button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.tabs a{display:flex;flex-direction:column;gap:5px;color:var(--ink);text-decoration:none;min-height:44px}
+.tabs a i{display:block;height:18px;min-width:60px;border-radius:1px}
+.tabs a.on span{text-decoration:underline;text-underline-offset:4px}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:16px;padding:22px 0 14px}
+.mast .side b{display:block;font:600 clamp(26px,3vw,36px)/1 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.02em;margin:4px 0 6px}
+.mast .side small{font:13px/1.3 var(--sans);color:var(--mute)}
+.mast .r{text-align:right}
+.mast h1{font-size:clamp(34px,6.2vw,76px);line-height:.9;letter-spacing:-.035em;text-align:center;font-weight:500}
+.dateline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:13px/1.3 var(--sans)}
+.dateline b{font-weight:700}.dateline .r{text-align:right}
+.head{font-size:clamp(52px,11vw,150px);line-height:.88;letter-spacing:-.045em;font-weight:500;margin:26px 0 0}
+.head .neg{display:block;background:var(--ink);color:var(--paper);padding:.02em .08em .1em;margin-top:.06em}
+.front{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+.dip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dip .ht{aspect-ratio:3/4}
+.dip figure{margin:0}
+.dip .label{font:600 clamp(22px,2.6vw,32px)/1 var(--serif);margin-top:10px;letter-spacing:-.02em}
+.lead p{font-size:19px;line-height:1.5}
+.lead p+p{margin-top:14px}
+.lead .first::first-letter{float:left;font:500 4.1em/.8 var(--serif);font-variation-settings:"opsz" 72;margin:.08em .08em 0 0}
+.dk0{display:block;margin-bottom:10px;color:var(--mute)}
+.dl{font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;font-stretch:90%}
+.note{border:1px solid var(--rule);padding:14px 16px;font-size:16px;margin-top:18px}
+.note .cap{display:block;margin-bottom:6px}
+.index{border:1px solid var(--rule);margin-top:20px}
+.index .ih{background:var(--cr);color:#1f1e1c;padding:10px 14px}
+.index ol{list-style:none;margin:0;padding:10px 14px 12px}
+.ixrow{display:flex;align-items:baseline;gap:8px;font:15px/1.3 var(--sans);padding:6px 0;color:var(--ink);text-decoration:none}
+.ixrow span:first-child{flex:none}
+.ixrow i{flex:1;border-bottom:1px dotted var(--rule);transform:translateY(-4px)}
+.ixrow b{flex:none;font-weight:700}
+a.ixrow:hover span:first-child{text-decoration:underline}
+.fold{display:flex;align-items:center;gap:12px;margin:44px 0 0}
+.fold hr{flex:1;border:0;border-top:1px dashed var(--rule);margin:0}
+/* Rubrik-Kopf */
+.sec{padding-top:72px}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;background:var(--cr);color:#1f1e1c;padding:10px 16px 12px}
+.sh h2{font-size:clamp(40px,6vw,72px);line-height:.95;letter-spacing:-.035em}
+.sh .pg{display:flex;align-items:center;gap:10px;flex:none;padding-bottom:6px}
+.sh .pg i{width:46px;height:14px;display:block}
+.kicker{font-size:clamp(28px,3.6vw,46px);line-height:1.05;letter-spacing:-.025em;margin-top:18px;max-width:22ch}
+.stand{font-size:20px;line-height:1.45;color:var(--mute);margin-top:12px;max-width:60ch;font-style:italic}
+.bars{display:flex;gap:3px;margin-top:14px}.bars i{height:8px;display:block}
+/* Überblick */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat{padding:20px 0}.stat+.stat{border-left:1px solid var(--rule);padding-left:clamp(16px,3vw,32px)}
+.stat .n{font:500 clamp(54px,9vw,120px)/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.05em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.stat p{font:14px/1.4 var(--sans);color:var(--mute);margin-top:10px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);margin-top:30px}
+.cmp .pics{display:grid;gap:12px;align-content:start}
+.cmp .pics .ht{aspect-ratio:4/3}
+table{border-collapse:collapse;width:100%}
+.tbl th,.tbl td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--hair);vertical-align:top;font-size:17px}
+.tbl thead th{border-bottom:1px solid var(--rule);font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase}
+.tbl tbody th{font:600 13px/1.3 var(--sans);color:var(--mute);width:26%}
+.foot{font:13px/1.4 var(--sans);color:var(--mute);margin-top:10px}
+/* Geschichte */
+.chron{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;margin-top:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ev{flex:0 0 min(80vw,300px);scroll-snap-align:start;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--hair)}
+.ev:first-child{padding-left:0}
+.ev .ht{aspect-ratio:4/3;margin-bottom:6px}
+.ev .yr{font:500 44px/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.04em}
+.ev h3{font-size:22px;line-height:1.1;letter-spacing:-.015em}
+.ev p{font-size:15px;line-height:1.45}
+.ev p b{font:700 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;display:block;margin-bottom:2px}
+.more{all:unset;cursor:pointer;margin-top:auto;padding-top:8px;font:italic 16px/1.2 var(--serif);color:var(--link);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.btn{font:700 12px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;font-stretch:90%;min-height:40px;padding:10px 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.solid{background:var(--cr);color:#1f1e1c;border-color:var(--cr)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:#fff;border-color:#fff}
+.figbox{border:1px solid var(--rule);margin-top:44px}
+.figbox .fh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;font-stretch:90%;min-height:36px;padding:8px 12px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.leg{display:flex;gap:18px;font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.leg span::before{content:"";display:inline-block;width:16px;height:3px;background:currentColor;margin-right:7px;vertical-align:middle}
+.figbox .fig{margin:10px 14px 0}
+#read{font:14px/1.4 var(--sans);color:var(--mute);padding:6px 14px 14px;min-height:24px}
+.ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ln.go{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.8s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.quote{margin:56px auto 0;max-width:900px;text-align:center;padding:26px 0;border-top:3px double var(--rule);border-bottom:3px double var(--rule)}
+.quote p{font:400 clamp(24px,3vw,36px)/1.25 var(--serif);font-style:italic;letter-spacing:-.01em}
+.quote p span{color:var(--mute)}
+.quote .cap{display:block;margin-bottom:12px}
+/* Kriterien */
+.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,44px);margin-top:28px;border-top:1px solid var(--rule)}
+.art{padding:24px 0 26px;border-bottom:1px solid var(--hair);display:flex;flex-direction:column}
+.art.full{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,44px)}
+.art.full .ht{min-height:320px;height:100%}
+.art.full.flip .ht{order:-1}
+.art .cap{color:var(--mute)}
+.art h3{font-size:clamp(24px,2.4vw,30px);line-height:1.1;letter-spacing:-.02em;margin-top:6px}
+.sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 16px}
+.sc .n{font:500 clamp(54px,6vw,76px)/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums}
+.sc .l{font:700 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;margin-top:6px}
+.sc .b{height:6px;background:var(--hair);margin-top:10px}
+.sc .b i{display:block;height:100%;width:0;background:currentColor;transition:width 1.4s ease .2s}
+.in .sc .b i{width:var(--w)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;font-size:15px;line-height:1.45}
+.facts b{display:block;font:700 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+details{margin-top:16px;border-top:1px dashed var(--rule);padding-top:8px}
+summary{list-style:none;cursor:pointer;font:italic 16px/1.2 var(--serif);color:var(--link);min-height:36px;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"☞";font-style:normal;transition:transform .3s}
+details[open] summary::after{transform:rotate(90deg)}
+.asp{padding:10px 0;border-bottom:1px dotted var(--hair);font-size:14px}
+.asp:last-child{border:0}
+.asp h4{font:700 12px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.asp .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.asp em{font:600 18px/1 var(--serif);font-style:normal;margin-right:6px}
+/* Rechner */
+.nwa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.form{border-top:1px solid var(--rule)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.sl label{font:600 17px/1.2 var(--serif)}
+.sl output{font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--hair)}
+input[type=range]::-moz-range-track{height:2px;background:var(--hair)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.panel{background:var(--paper2);border:1px solid var(--rule);text-align:center;position:sticky;top:20px}
+.panel .ph{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.panel .fig{min-height:clamp(300px,32vw,400px)}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule)}
+.big2>div{padding:14px 10px}.big2>div+div{border-left:1px solid var(--rule)}
+.big2 .n{font:500 clamp(48px,5.4vw,70px)/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+#winner{font:500 clamp(22px,2.4vw,30px)/1.15 var(--serif);padding:14px 14px 4px;border-top:1px solid var(--rule)}
+.panel .foot{padding:0 14px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:14px}
+.dd{position:relative}
+#only svg{transition:transform .25s}#only[aria-expanded=true] svg{transform:rotate(180deg)}
+.menu{position:absolute;z-index:6;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:300px;max-width:calc(100vw - 32px);background:var(--paper);border:1px solid var(--ink);text-align:left;padding:6px 10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.menu button{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:8px;width:100%;min-height:40px;padding:9px 2px;font:16px/1.2 var(--serif);cursor:pointer;color:var(--ink)}
+.menu button i{flex:1;border-bottom:1px dotted var(--rule)}
+.menu button small{font:700 12px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.menu button:hover span,.menu button:focus-visible span{text-decoration:underline}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
+/* Fazit */
+.verdict{font:500 clamp(90px,20vw,260px)/.82 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.06em;margin-top:24px}
+.verdict span{background:var(--ink);color:var(--paper);padding:0 .06em .06em;display:inline-block}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:34px;border-top:1px solid var(--rule)}
+.cols3>div{padding:20px clamp(14px,2vw,24px) 6px}
+.cols3>div:first-child{padding-left:0}.cols3>div+div{border-left:1px solid var(--hair)}
+.cols3 h3{font-size:24px;letter-spacing:-.015em;margin-bottom:10px}
+.cols3 p{font-size:16px;line-height:1.5}
+.cols3 .ht{aspect-ratio:16/9;margin-bottom:12px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dotted var(--hair);font-size:17px}
+.steps li::before{counter-increment:s;content:counter(s);font:700 12px/1 var(--sans);border:1px solid var(--ink);width:22px;height:22px;display:grid;place-items:center;flex:none}
+.steps li:last-child::before{background:var(--ink);color:var(--paper)}
+.tot td,.tot th{padding:9px 0;border-bottom:1px dotted var(--hair);font-size:16px;text-align:left}
+.tot td{font:600 26px/1 var(--serif);text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.tot thead th{font:700 12px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;text-align:right}
+.tot thead th:first-child{text-align:left}
+/* Kolophon */
+.colo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,44px);margin-top:26px}
+.colo h3{font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.srcl{list-style:none;margin:0;padding:0}
+.srcl li{display:flex;align-items:baseline;gap:8px;font:14px/1.35 var(--sans);padding:5px 0}
+.srcl li i{flex:1;min-width:16px;border-bottom:1px dotted var(--rule);transform:translateY(-3px)}
+.srcl li span:last-child{color:var(--mute);text-align:right;max-width:45%}
+.srcl a{color:var(--ink)}
+.end{text-align:center;padding:64px 0 40px}
+.end h2{font-size:clamp(56px,10vw,120px);letter-spacing:-.045em;line-height:.9}
+.end p{font-style:italic;color:var(--mute);margin-top:12px}
+.end .btns{margin-top:20px}
+/* Leiste unten */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:46px;display:flex;align-items:stretch;background:var(--paper);border-top:1px solid var(--rule);font:13px/1 var(--sans)}
+.bar>*{display:flex;align-items:center;gap:8px;padding:0 16px;border-right:1px solid var(--hair);white-space:nowrap}
+.bar .brand{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-stretch:90%;color:var(--ink);text-decoration:none}
+.bar button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 16px;border-right:1px solid var(--hair);white-space:nowrap}
+.bar button:focus-visible{outline:2px solid var(--link);outline-offset:-4px}
+.bar .sw{width:20px;height:12px;background:var(--pe);display:block}
+.bar b{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-stretch:90%}
+.bar .prog{flex:1;gap:12px;color:var(--mute)}
+.ticks{display:flex;gap:7px;align-items:center}
+.ticks i{width:1px;height:10px;background:var(--rule)}
+.ticks i.on{height:3px;width:9px;background:var(--ink);margin:0 -4px}
+.bar .ed{border-right:0;margin-left:auto}
+.bar .plus{font-size:18px;line-height:1}
+/* Index-Panel */
+.ixp{position:fixed;left:clamp(8px,2vw,24px);bottom:54px;z-index:31;width:min(420px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;background:var(--paper);border:1px solid var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.3);animation:ixu .2s ease}
+.ixp[hidden]{display:none}
+@keyframes ixu{from{opacity:0;transform:translateY(8px)}}
+.ixp .ih{background:var(--cr);color:#1f1e1c;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.ixp ol{list-style:none;margin:0;padding:8px 14px 14px}
+.ixp .ixrow.cur span:first-child{font-weight:700}
+.ixp .ixrow.cur::before{content:"☞";margin-right:2px}
+.ixp .subs{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 0 8px 0}
+.ixp .subs a{font:italic 14px/1.4 var(--serif);color:var(--link)}
+/* Detail-Artikel */
+.evd{position:fixed;inset:0;z-index:50;background:rgba(10,10,10,.6);display:grid;place-items:center;padding:clamp(0px,3vw,40px);opacity:0;transition:opacity .25s}
+.evd[hidden]{display:none}.evd.on{opacity:1}
+.evd .sheet{width:min(860px,100%);max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--ink);overscroll-behavior:contain}
+.dbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--cr);color:#1f1e1c}
+.dbar>div{display:flex;gap:6px}
+.dbar button{font:700 18px/1 var(--sans);width:36px;height:36px;border:1px solid #1f1e1c;background:transparent;color:#1f1e1c;cursor:pointer}
+.dbar button:hover{background:#1f1e1c;color:var(--cr)}
+.dtext{padding:clamp(20px,4vw,44px)}
+.dtext .dk{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:14px}
+.dtext h3{font-size:clamp(34px,5vw,58px);line-height:.95;letter-spacing:-.035em}
+.dtext .ht{aspect-ratio:16/8;margin:18px 0 8px}
+.dlead{font-size:clamp(19px,2vw,22px);line-height:1.45;margin-top:16px}
+.dlead::first-letter{float:left;font:500 3.6em/.8 var(--serif);margin:.06em .08em 0 0}
+.dcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
+.dcols h4{font:700 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.dcols p{font-size:16px;line-height:1.55}
+.dfazit{margin-top:22px;padding:16px 0;border-top:3px double var(--rule);border-bottom:3px double var(--rule);font:italic 21px/1.35 var(--serif)}
+@media(max-width:860px){.front,.cmp,.nwa,.colo{grid-template-columns:minmax(0,1fr)}.crit{grid-template-columns:minmax(0,1fr)}.art.full,.art.full.flip{grid-template-columns:minmax(0,1fr)}.art.full .ht,.art.full.flip .ht{order:-1;min-height:0;aspect-ratio:16/9}.cols3{grid-template-columns:minmax(0,1fr)}.cols3>div{padding-left:0}.cols3>div+div{border-left:0;border-top:1px solid var(--hair)}.panel{position:static}.cmp .pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:17px}.mast{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mast h1{grid-column:1/-1;grid-row:1}.dateline{grid-template-columns:minmax(0,1fr) auto}.dateline .c{display:none}.facts,.asp .two,.dcols{grid-template-columns:minmax(0,1fr)}.sh{flex-direction:column;align-items:flex-start}.bar .prog{display:none}.bar>*,.bar button{padding:0 10px}.bar .ctx{display:none}.stat .n{font-size:clamp(40px,12vw,60px)}.tabs a i{min-width:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.ln.go{animation:none;stroke-dashoffset:0}.sc .b i{transition:none}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script>try{if(localStorage.getItem('chkr-motion')!=='0'&&!location.hash)document.documentElement.classList.add('pre')}catch(e){document.documentElement.classList.add('pre')}setTimeout(()=>document.documentElement.classList.remove('pre'),4000)</script>
+<style>html.pre body>*:not(.press){visibility:hidden}html.pre,html.pre body{background:#09090a}</style>
+<style>
+/* ===== Bewegung (nur wenn html.mo) ===== */
+.mo .px img{height:118%;margin-top:-9%;transform:translate3d(0,var(--py,0px),0);will-change:transform}
+
+/* Wörter und Buchstaben */
+.w{display:inline-block;vertical-align:top}
+.mo .w{overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.mo .w>span{display:inline-block;transform:translateY(108%) rotate(4deg);transform-origin:0 100%;transition:transform 1s cubic-bezier(.16,.9,.1,1) calc(var(--i)*55ms + var(--d,0ms))}
+.mo .in .w>span,.mo .w.in>span{transform:none}
+.ch{display:inline-block}
+.mo .sh .ch{transform:translateY(115%);opacity:0;transition:transform .8s cubic-bezier(.16,.9,.1,1) calc(.35s + var(--i)*28ms),opacity .3s calc(.35s + var(--i)*28ms)}
+.mo .sh.in .ch{transform:none;opacity:1}
+.mo .sh h2{overflow:hidden;padding-bottom:.06em}
+
+/* Kopfbalken wischen herein */
+.mo .sh{background:linear-gradient(var(--cr),var(--cr)) no-repeat 0 0/0% 100%;transition:background-size 1s cubic-bezier(.75,0,.15,1),opacity .8s,transform .8s}
+.mo .sh.in{background-size:100% 100%}
+.mo .sh .pg i{transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.16,.9,.1,1) .9s}
+.mo .sh.in .pg i{transform:none}
+
+/* Schlagzeile */
+.mo .head .neg{clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.75,0,.15,1) .55s}
+.mo .head.in .neg{clip-path:inset(0 0 0 0)}
+.mo .head .neg .w>span{--d:700ms}
+
+/* Rubrik-Streifen */
+.mo .tabs a i{transform-origin:0 100%;animation:grow .7s cubic-bezier(.16,.9,.1,1) backwards calc(var(--i)*80ms + .1s)}
+@keyframes grow{from{transform:scale(0,.2)}}
+.mo .dateline,.mo .mast .side{animation:fade .9s ease backwards .5s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+/* Fazit-Stempel */
+.verdict .ch{background:none;padding:0;color:inherit}
+.mo .verdict>span{transform:scale(1.25) rotate(-3deg);opacity:0;transition:transform .55s cubic-bezier(.3,1.6,.5,1) .15s,opacity .2s .15s}
+.mo .verdict.in>span{transform:none;opacity:1}
+.mo .verdict .ch{transform:translateY(-140%) rotate(-12deg);opacity:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1) calc(.5s + var(--i)*70ms),opacity .2s calc(.5s + var(--i)*70ms)}
+.mo .verdict.in .ch{transform:none;opacity:1}
+.mo .verdict.in{animation:thud .5s ease 1.25s}
+@keyframes thud{30%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
+
+/* Zitat: Markierung */
+.hl{background:none;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mo .hl{background:linear-gradient(transparent 64%,color-mix(in srgb,var(--ye) 40%,transparent) 0) no-repeat 0 0/0% 100%;transition:background-size 2.4s cubic-bezier(.6,0,.2,1) .4s}
+.mo .quote.in .hl{background-size:100% 100%}
+
+.mo .chron .ev{opacity:0;translate:40px 0;transition:opacity .7s ease calc(var(--i)*70ms),translate .9s cubic-bezier(.16,.9,.1,1) calc(var(--i)*70ms)}
+.mo .chron.on .ev{opacity:1;translate:0 0}
+
+
+/* Laufband */
+.ticker{overflow:hidden;border-bottom:1px solid var(--rule);font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding:9px 0;display:flex}
+.ticker>div{display:flex;flex:none;gap:0;padding-right:0}
+.ticker span{padding:0 18px}
+.ticker b{color:var(--ch)}.ticker em{font-style:normal;color:var(--kr)}
+.ticker .x{color:var(--mute)}
+.mo .ticker>div{animation:tick 48s linear infinite}
+.mo .ticker:hover>div{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* Seitenwechsel */
+.turn{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--paper);color:var(--ink);clip-path:inset(0 0 0 100%);visibility:hidden}
+.turn.a{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.75,0,.2,1)}
+.turn.b{visibility:visible;clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.75,0,.2,1) .1s}
+.turn .tp{font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.turn .tt{font:500 clamp(56px,12vw,170px)/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.045em}
+.turn .tb{width:min(60vw,420px);height:16px}
+.turn::before{content:"";position:absolute;top:0;bottom:0;right:0;width:60px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.18))}
+
+
+</style>
+<style>
+.cutline{display:flex;align-items:center;gap:14px;margin-top:80px;color:var(--mute)}
+.cutline i{flex:1;border-top:1px dashed var(--rule)}
+.pressrun{display:none}
+.mo .pressrun{pointer-events:none;display:block;position:relative;z-index:6;height:300vh;margin:24px calc(50% - 50vw) -100vh}
+
+/* ===== 3D-Druckerpresse ===== */
+.p3{position:absolute;inset:0;overflow:hidden;background:#09090a;contain:strict}
+.p3 .tone{position:absolute;inset:0}
+.p3 .cam{position:absolute;inset:0;perspective:1000px;perspective-origin:50% 50%}
+.p3 .world{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.p3 .pl{position:absolute;left:0;width:100%;overflow:hidden;background:var(--paper);backface-visibility:visible}
+.p3 .pv{top:0;height:150vh}
+.p3 img{filter:none!important}
+.p3 .warm{position:absolute;inset:0;pointer-events:none;background:rgba(70,50,25,.28)}
+.p3 .ph{transform-origin:50% 100%;transform:rotateX(90deg)}
+.p3 .strip{will-change:transform}
+.p3 .strip>.page{pointer-events:none;overflow:hidden}
+.p3 .strip *{transition:none!important;animation:none!important}
+.p3 .lit{position:absolute;inset:0;pointer-events:none}
+.p3 .ph .lit{background:linear-gradient(0deg,rgba(255,250,235,.10),rgba(0,0,0,.55) 45%,rgba(0,0,0,.92))}
+.p3 .pv .lit{background:linear-gradient(180deg,rgba(255,248,230,.22),rgba(0,0,0,0) 22%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.7))}
+.p3 .rl{position:absolute;height:44px;border-radius:22px;background:linear-gradient(180deg,#030303 0,#1c1c1d 20%,#7d7b77 44%,#efe9dc 52%,#6f6d69 62%,#151516 85%,#030303)}
+.p3 .rl::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 2px,transparent 2px 10px);background-position:0 var(--rp,0px)}
+.p3 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 75% at 50% 50%,transparent 35%,rgba(0,0,0,.88) 100%)}
+.p3 .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.p3 .hint{position:absolute;right:18px;top:16px;font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#bdb8ad;opacity:.7}
+.press{position:fixed;inset:0;z-index:90;cursor:pointer}
+.prs .bar{z-index:95}
+.prs body{overflow:hidden}
+.bar .prb .t2{font-weight:400}
+@media(max-width:600px){.bar .prb .t2{display:none}}
+.pressrun{display:none}
+.mo .pressrun{pointer-events:none;display:block;position:relative;z-index:6;height:320vh;margin:24px calc(50% - 50vw) -100vh}
+.prstage{position:sticky;top:0;height:100vh;overflow:hidden}
+.prlab{position:absolute;left:clamp(16px,3vw,32px);bottom:70px;display:flex;flex-direction:column;gap:6px;color:#e0dcd3;text-shadow:0 2px 12px #000;z-index:3}
+.prlab b{font:500 clamp(44px,7vw,96px)/.9 var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.prlab .cap{color:#bdb8ad}
+</style>
 </head>
 <body>
-<header>
-    <h1>Unser Projekt blabla</h1>
-    <img src="./images/swiss.png" alt="Schweizer Flagge" id="switzerland">
-    <img src="./images/south.png" alt="Südkoreanische Flagge" id="south-korea">
-    <nav>
-        <h1>Navigation</h1>
-        <ul>
-        <li><a>Blabla</a></li>
-            <li><a href="index.html">Home</a></li>
-        <li><a href="history.html">Geschichte</a></li>
-            <li><a href="vergleich.html">Vergleich</a></li>
-        </ul>
-    </nav>
-</header>
+<div class="page" id="start">
+  <nav class="tabs" aria-label="Rubriken">
+    <a href="#start"><i style="background:var(--cr)"></i><span class="cap">Titelseite</span></a>
+    <a href="#ueberblick"><i style="background:var(--cy)"></i><span class="cap">Überblick</span></a>
+    <a href="#geschichte"><i style="background:var(--pk)"></i><span class="cap">Geschichte</span></a>
+    <a href="#vergleich"><i style="background:var(--ye)"></i><span class="cap">Kriterien</span></a>
+    <a href="#nutzwert"><i style="background:var(--li)"></i><span class="cap">Rechner</span></a>
+    <a href="#fazit"><i style="background:var(--mi)"></i><span class="cap">Fazit</span></a>
+    <a href="#quellen"><i style="background:var(--pe)"></i><span class="cap">Kolophon</span></a>
+    <div class="opts"><button id="edBtn" aria-pressed="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="edTxt">Dunkelmodus</span></button><button id="motBtn" aria-pressed="true"><span id="motTxt">Bewegung aus</span></button></div>
+  </nav>
 
-<main>
-    <article>
-        <h1>Geschichte</h1>
-        <p>Die Geschichte der Wirtschaft von den Jahren 2000 bis heute.</p>
-        <section>
-            <h2>Südkorea:</h2>
-            <img alt="Ein Ausschnitt der Stadt Seoul" src="images/south_korea_seoul.png"/>
-            <p>Die Geschichte der Südkoreanischen Wirtschaft...</p>
-        </section>
-        <section>
-            <h2>Schweiz:</h2>
-            <img alt="Ein Ausschnitt der Stadt Zürich" src="images/switzerland_zurich.png">
-            <p>Die Geschichte der Schweizer Wirtschaft...</p>
-        </section>
-    </article>
-</main>
+  <header class="mast">
+    <div class="side"><span class="cap">Wechselkurs</span><b>1604</b><small>Won pro Franken, Stichtag 17.11.2026</small></div>
+    <h1>Schweiz oder Südkorea</h1>
+    <div class="side r"><span class="cap">Ausgabe</span><b>Nr. 1</b><small>Projekt Wirtschaft, Klasse I2a</small></div>
+  </header>
+  <div class="dateline"><span>Dezember 2026</span><b class="c">Jede Zahl geprüft. Alle Quellen im Kolophon.</b><span class="r">Erste Ausgabe</span></div>
+  <div class="ticker" aria-hidden="true"><div><span class="x">+++</span><span>BIP pro Kopf: <b>Schweiz 114'769 USD</b></span><span class="x">+++</span><span><em>Südkorea 36'227 USD</em></span><span class="x">+++</span><span>1 Franken = 1604 Won</span><span class="x">+++</span><span>Gesamtwertung <b>7,64</b> zu <em>5,07</em></span><span class="x">+++</span><span>Innovationsindex 2025: <b>Schweiz Rang 1</b>, <em>Korea Rang 4</em></span><span class="x">+++</span><span>Koreas Chip-Exporte 2025: <em>173,4 Mrd. USD</em></span><span class="x">+++</span><span>Ohne Bachelor kein Visum für Korea</span></div><div><span class="x">+++</span><span>BIP pro Kopf: <b>Schweiz 114'769 USD</b></span><span class="x">+++</span><span><em>Südkorea 36'227 USD</em></span><span class="x">+++</span><span>1 Franken = 1604 Won</span><span class="x">+++</span><span>Gesamtwertung <b>7,64</b> zu <em>5,07</em></span><span class="x">+++</span><span>Innovationsindex 2025: <b>Schweiz Rang 1</b>, <em>Korea Rang 4</em></span><span class="x">+++</span><span>Koreas Chip-Exporte 2025: <em>173,4 Mrd. USD</em></span><span class="x">+++</span><span>Ohne Bachelor kein Visum für Korea</span></div></div>
 
-<footer>
-    <p>Copyright?</p>
-</footer>
-</body>
+  <h2 class="head rv">Wo lohnt sich der Start<span class="neg">als Informatiker?</span></h2>
+
+  <div class="front">
+    <div class="dip rv">
+      <figure><div class="ht"><img src="img/zh_skyline.jpg" alt="Zürich am Abend: Limmat mit Fraumünster und Grossmünster"></div><div class="label">Zürich</div><p class="figcap">9,1 Mio. Menschen. Pharma, Finanz, Maschinen, Uhren.</p></figure>
+      <figure><div class="ht"><img src="img/se_night.jpg" alt="Seoul bei Nacht: Lotte World Tower über dem Han-Fluss"></div><div class="label">Seoul</div><p class="figcap">51,7 Mio. Menschen. Halbleiter, Autos, Elektronik, Schiffbau.</p></figure>
+    </div>
+    <div class="lead rv">
+      <span class="cap dk0">Zürich, Dezember 2026</span>
+      <p class="first">Soll ich als IMS Absolvent lieber einen Beruf in Südkorea oder in der Schweiz annehmen? Die Schweiz und Südkorea haben kaum Rohstoffe und sind trotzdem reich geworden, durch Export, Technologie und Bildung.</p>
+      <p>Aber auf ganz verschiedenen Wegen: Die Schweiz mit vielen KMU, Banken und Pharma, Korea mit wenigen riesigen Konzernen wie Samsung. Wir schauen, wie sich beide Wirtschaften seit 2000 entwickelt haben, und finden heraus, wo ein junger Informatiker heute besser dran ist.</p>
+      <div class="note"><span class="cap">Wichtig</span>Ohne Bachelor bekommt man in Südkorea kein Arbeitsvisum. Darum vergleichen wir Informatiker mit Bachelor.</div>
+      <div class="index">
+        <div class="ih cap">Index</div>
+        <ol>
+          <li><a class="ixrow" href="#ueberblick"><span>Länder im Überblick</span><i></i><b>2</b></a></li>
+          <li><a class="ixrow" href="#geschichte"><span>Wirtschaftsgeschichte</span><i></i><b>3</b></a></li>
+          <li><a class="ixrow" href="#vergleich"><span>Kriterienvergleich</span><i></i><b>4</b></a></li>
+          <li><a class="ixrow" href="#nutzwert"><span>Nutzwertanalyse</span><i></i><b>5</b></a></li>
+          <li><a class="ixrow" href="#fazit"><span>Fazit</span><i></i><b>6</b></a></li>
+          <li><a class="ixrow" href="#quellen"><span>Kolophon und Quellen</span><i></i><b>Letzte</b></a></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="fold"><span class="cap mute">Falz</span><hr><span class="cap mute">Die Antwort steht unter dem Falz</span></div>
+
+  <!-- Seite 2 -->
+  <section class="sec" id="ueberblick">
+    <div class="sh rv"><h2>Überblick</h2><span class="pg"><i style="background:var(--cy)"></i><span class="cap">Seite 2</span></span></div>
+    <h3 class="kicker rv">Korea ist grösser. Die Schweiz ist reicher.</h3>
+    <p class="stand rv">Korea hat eine fast doppelt so grosse Wirtschaft, aber pro Kopf erwirtschaftet die Schweiz rund dreimal so viel. Und Korea hängt an wenigen Konzernen: Wenn Samsung oder Hyundai schwächeln, spürt das das ganze Land.</p>
+    <div class="stats rv">
+      <div class="stat"><div class="n chc" data-count="114769">0</div><p>USD BIP pro Kopf, Schweiz. Unter den Top 5 weltweit.</p></div>
+      <div class="stat"><div class="n krc" data-count="36227">0</div><p>USD BIP pro Kopf, Südkorea. Rang 33 weltweit.</p></div>
+    </div>
+    <div class="cmp" id="steckbrief">
+      <div class="pics rv">
+        <figure style="margin:0"><div class="ht"><img src="img/zh_limmat.jpg" alt="Grossmünster und Limmat in Zürich" loading="lazy"></div><p class="figcap">Zürich, Grossmünster und Limmat.</p></figure>
+        <figure style="margin:0"><div class="ht"><img src="img/se_palace.jpg" alt="Gyeonghoeru im Gyeongbokgung-Palast, Seoul" loading="lazy"></div><p class="figcap">Seoul, Gyeongbokgung-Palast.</p></figure>
+      </div>
+      <div class="rv">
+        <table class="tbl"><thead><tr><th>Steckbrief</th><th class="chc">Schweiz</th><th class="krc">Südkorea</th></tr></thead><tbody id="steck"></tbody></table>
+        <p class="foot">Zahlen: Weltbank, Stand 2025.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seite 3 -->
+  <section class="sec" id="geschichte">
+    <div class="sh rv"><h2>Geschichte</h2><span class="pg"><i style="background:var(--pk)"></i><span class="cap">Seite 3</span></span></div>
+    <h3 class="kicker rv">Zwei Wege durch 25 Jahre Krisen.</h3>
+    <p class="stand rv">Von der Asienkrise bis zum KI Boom: 14 Momente, die beide Wirtschaften geprägt haben. Blättere durch die Chronik und lies jeden Artikel ganz.</p>
+    <div class="chron" id="car" tabindex="0" aria-label="Chronik, seitlich scrollen"></div>
+    <div class="ctrl"><span class="cap mute" id="carPos">1997 bis 2026</span><div style="display:flex;gap:8px"><button class="btn" id="prev" aria-label="Zurück">☜ Zurück</button><button class="btn" id="next" aria-label="Weiter">Weiter ☞</button></div></div>
+
+    <div class="figbox rv" id="diagramm">
+      <div class="fh"><span class="cap">Abb. 1 · Die Folgen im Diagramm</span>
+        <div class="seg" role="tablist" id="tabs">
+          <button role="tab" aria-selected="true" data-k="bip">BIP pro Kopf</button>
+          <button role="tab" aria-selected="false" data-k="alq">Arbeitslosigkeit</button>
+          <button role="tab" aria-selected="false" data-k="inf">Inflation</button>
+        </div>
+        <div class="leg"><span class="chc">Schweiz</span><span class="krc">Südkorea</span></div>
+      </div>
+      <div class="fig" id="chart"><svg role="img" aria-label="Liniendiagramm 2000 bis 2025"></svg></div>
+      <div id="read">Fahre über das Diagramm, um die Werte eines Jahres zu sehen.</div>
+    </div>
+    <p class="foot">Quelle: Weltbank, World Development Indicators (abgerufen 8.12.2026). Arbeitslosenquote nach ILO-Schätzung, Inflation als Veränderung der Konsumentenpreise.</p>
+
+    <div class="quote rv" id="zwischenfazit"><span class="cap">Zwischenfazit</span><p>«Die Schweiz ist stabil gewachsen und hat Krisen meist gut überstanden, auch dank Nationalbank und Bund. <span>Korea ist schneller gewachsen, hängt aber viel stärker am Export und an wenigen Firmen und trifft darum jede Weltkrise härter.»</span></p></div>
+  </section>
+
+  <!-- Seite 4 -->
+  <div class="cutline" aria-hidden="true"><span class="cap">Schnitt</span><i></i><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="5"/><path d="M10 0v20M0 10h20"/></svg><i></i><span class="cap">Seite 4 · Kriterien</span></div>
+  <div class="pressrun" id="pressrun" aria-hidden="true"><div class="prstage"><div class="prlab"><span class="cap">Seite 4 geht in Druck</span><b id="prCount">16'200</b><span class="cap">Exemplare pro Stunde · weiterscrollen</span></div></div></div>
+  <section class="sec" id="vergleich">
+    <div class="sh rv"><h2>Kriterien</h2><span class="pg"><i style="background:var(--ye)"></i><span class="cap">Seite 4</span></span></div>
+    <h3 class="kicker rv">Sieben Kriterien. Sechs gehen an die Schweiz.</h3>
+    <p class="stand rv">Punkte von 1 bis 10, alle Korea-Werte mit Bachelor. Frankenwerte zum Kurs 1 CHF = 1604 KRW (17.11.2026).</p>
+    <div class="crit" id="crit"></div>
+  </section>
+
+  <!-- Seite 5 -->
+  <section class="sec" id="nutzwert">
+    <div class="sh rv"><h2>Rechner</h2><span class="pg"><i style="background:var(--li)"></i><span class="cap">Seite 5</span></span></div>
+    <h3 class="kicker rv">Deine Prioritäten. Dein Ergebnis.</h3>
+    <p class="stand rv">Eine Nutzwertanalyse ist eine Entscheidungsmethode aus der Betriebswirtschaft. Man legt fest, welche Kriterien wie wichtig sind, bewertet jede Option mit Punkten und rechnet alles zusammen. Wer am meisten Punkte hat, ist die bessere Wahl.</p>
+    <div class="nwa">
+      <div class="form rv"><div id="sliders"></div><p class="foot" style="margin-top:14px">Wer nur Lebenskosten wichtig findet, landet bei Korea. Das Ergebnis hängt von den eigenen Prioritäten ab.</p></div>
+      <div class="panel rv">
+        <div class="ph"><span class="cap">Bildtafel · Die Waage</span><span class="cap mute">Max. 10 Punkte</span></div>
+        <div class="fig"><canvas id="scale3d" aria-label="3D Waage, die zur besseren Option kippt"></canvas></div>
+        <div class="big2"><div><div class="n chc" id="sch">0</div><div class="cap">Schweiz</div></div><div><div class="n krc" id="skr">0</div><div class="cap">Südkorea</div></div></div>
+        <p id="winner" aria-live="polite"></p>
+        <p class="foot">Gewichtung mal Punkte, für jedes Kriterium, dann zusammengezählt.</p>
+        <div class="btns"><button class="btn solid" id="reset">Zurücksetzen</button><div class="dd"><button class="btn" id="only" aria-haspopup="menu" aria-expanded="false" aria-controls="onlyMenu"><span id="onlyLab">Nur eine Kategorie</span><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><div class="menu" id="onlyMenu" role="menu" hidden></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seite 6 -->
+  <section class="sec" id="fazit">
+    <div class="sh rv"><h2>Fazit</h2><span class="pg"><i style="background:var(--mi)"></i><span class="cap">Seite 6</span></span></div>
+    <div class="verdict rv"><span>Schweiz.</span></div>
+    <p class="stand rv" style="font-size:22px;color:var(--ink);font-style:normal;margin-top:20px">Für einen IMS Absolventen ist die Schweiz klar die bessere Wahl. Direkt nach der IMS kann man in Südkorea gar nicht arbeiten. Aber auch mit Bachelor liegt die Schweiz bei fast allen Kriterien vorne: Man verdient mehr als doppelt so viel, arbeitet weniger und hat bessere Aufstiegschancen.</p>
+    <div class="cols3 rv">
+      <div><div class="ht"><img src="img/se_lotte.jpg" alt="Lotte World Tower und Seoul am Han-Fluss" loading="lazy"></div><h3>Wo Korea punktet</h3><p>Leben ist rund halb so teuer, und mit Samsung und SK Hynix gibt es Weltfirmen, die gerade vom KI Boom profitieren. Für Erfahrung im Ausland kann Korea spannend sein.</p></div>
+      <div><h3>Der Weg nach Seoul</h3><ol class="steps"><li>IMS abschliessen</li><li>Bachelor in der Schweiz</li><li>Ein Jahr arbeiten</li><li>Dann gehen</li></ol></div>
+      <div><h3>Gesamtwertung</h3><table class="tot"><thead><tr><th></th><th class="chc">CH</th><th class="krc">KR</th></tr></thead><tbody><tr><th>Ungewichtet</th><td>7.78</td><td>5.54</td></tr><tr><th>Gewichtet</th><td>7.64</td><td>5.07</td></tr></tbody></table><p class="foot">Durchschnitt aller Kriterien, maximal 10 Punkte.</p></div>
+    </div>
+    <div class="quote rv"><span class="cap">Rückblick seit 2000</span><p>«Korea ist schneller gewachsen, aber Krisen haben das Land härter getroffen. <span>Die Schweiz ist stabiler, hatte aber mit dem starken Franken und der Bankenkrise eigene Probleme.»</span></p></div>
+  </section>
+
+  <!-- Letzte Seite -->
+  <section class="sec" id="quellen">
+    <div class="sh"><h2>Kolophon</h2><span class="pg"><i style="background:var(--pe)"></i><span class="cap">Letzte Seite</span></span></div>
+    <p class="stand">Diese Ausgabe wurde im Browser gesetzt. Die Zahlen stammen von Weltbank, Bund, Notenbanken und Zeitungen, die Bilder von Wikimedia Commons, das 3D-Modell der Platine von Poly Haven. Alle Frankenwerte zum Kurs 1 CHF = 1604 KRW, Stichtag 17.11.2026.</p>
+    <div class="colo">
+      <div><h3>Quellen (abgerufen 1. bis 8.12.2026)</h3><ul class="srcl" id="src"></ul></div>
+      <div><h3>Bild- und 3D-Nachweis</h3><ul class="srcl" id="pics"></ul></div>
+    </div>
+    <div class="end">
+      <span class="cap mute">Die letzte Seite</span>
+      <h2>Schweiz oder Südkorea</h2>
+      <p>Ein Projekt von Robin, Arun, Alex und Jannis · Klasse I2a · Fach Projekt Wirtschaft · Dezember 2026</p>
+      <div class="btns"><a class="btn solid" href="#start">Nochmals von vorne ☞</a><a class="btn" href="#nutzwert">Zum Rechner ☞</a></div>
+    </div>
+  </section>
+</div>
+
+<div class="evd" id="evd" role="dialog" aria-modal="true" aria-labelledby="evdT" hidden>
+  <div class="sheet">
+    <div class="dbar"><span class="cap" id="evdCount"></span><div><button id="evdPrev" aria-label="Vorheriger Artikel">‹</button><button id="evdNext" aria-label="Nächster Artikel">›</button><button id="evdClose" aria-label="Schliessen">×</button></div></div>
+    <div id="evdBody"></div>
+  </div>
+</div>
+
+<div class="ixp" id="ixp" hidden role="navigation" aria-label="Inhalt">
+  <div class="ih"><span class="cap">Inhalt dieser Ausgabe</span><span class="cap" id="ixPct"></span></div>
+  <ol id="ixList"></ol>
+</div>
+<div class="bar" role="region" aria-label="Leiste">
+  <a class="brand" href="#start">CH · KR</a>
+  <button id="ixBtn" aria-haspopup="true" aria-expanded="false" aria-controls="ixp"><span class="sw" id="ixSw"></span><b>Inhalt</b><span class="ctx" id="ixCtx">Seite 1 · Titelseite</span><span class="plus" aria-hidden="true">+</span></button>
+  <div class="prog"><span class="ticks" id="ticks"></span><span id="progTxt">0% gelesen</span></div>
+</div>
+<script>
+{
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Daten ---------- */
+const steck=[['Bevölkerung','9,1 Mio.','51,7 Mio.'],['BIP','1\'044 Mrd. USD','1\'872 Mrd. USD'],['BIP pro Kopf','114\'769 USD (Top 5 weltweit)','36\'227 USD (Rang 33)'],['Grosse Stadt','Zürich','Seoul'],['Währung','Franken (CHF)','Won (KRW)'],['Wichtigste Branchen','Pharma, Finanz, Maschinen, Uhren','Halbleiter, Autos, Elektronik, Schiffbau'],['Bekannte Firmen','Nestlé, Roche, Novartis, UBS','Samsung, SK Hynix, Hyundai, LG'],['Wirtschaftsmodell','Viele KMU plus einige Weltkonzerne','Wenige riesige Familienkonzerne (Chaebol)']];
+const events=[
+{y:'1997',t:'Vorgeschichte: Asienkrise',img:'se_yeouido',alt:'Finanzviertel Yeouido in Seoul',
+ ch:'',kr:"Der Won fällt von 900 auf fast 2'000 pro Dollar.",
+ was:'Ende 1997 zogen ausländische Anleger in ganz Asien schlagartig Geld ab. Korea hatte viele kurzfristige Schulden im Ausland, und seine Devisenreserven waren fast aufgebraucht. Das Land konnte seine Rechnungen in Dollar kaum noch bezahlen.',
+ chL:'Die Schweiz war kaum direkt betroffen. Ihre Banken hatten in Asien zwar Geschäfte, aber die Wirtschaft spürte die Krise nur am Rand.',
+ krL:"Der Won verlor mehr als die Hälfte seines Werts. Korea brauchte ein Rettungspaket des Internationalen Währungsfonds (IWF), viele Firmen gingen pleite, und 1998 schrumpfte die Wirtschaft um 5,1%. Bekannt wurde die Goldsammelaktion: Millionen Menschen spendeten ihren Schmuck, um dem Staat zu helfen.",
+ fazit:'Korea zog harte Lehren: Es baute riesige Devisenreserven auf und setzte danach voll auf Export und Elektronik.'},
+{y:'2000/01',t:'Dotcom Crash',img:'ev_nasdaq',alt:'Börsenstudio der Nasdaq in New York',
+ ch:'Tech Aktien brechen ein.',kr:'Export bricht 2001/02 zweistellig ein.',
+ was:'In den späten 1990er Jahren wurden Internetfirmen an der Börse extrem hoch bewertet, oft ohne Gewinn. Ab März 2000 platzte diese Blase, und die Kurse von Technologiefirmen fielen weltweit stark.',
+ chL:'Auch in der Schweiz brachen Tech Aktien ein. Dazu kam am 2. Oktober 2001 das Grounding der Swissair, ein Schock für das ganze Land.',
+ krL:'Korea verkaufte damals schon viele Chips und Elektronik in die USA. Als dort die Nachfrage einbrach, sanken die koreanischen Exporte 2001/02 zweistellig.',
+ fazit:'Für Korea zeigte sich zum ersten Mal, wie stark es von der weltweiten Tech-Nachfrage abhängt.'},
+{y:'2000er',t:'Korea wird Tech Nation',img:'wafer1',alt:'Halbleiter-Wafer',
+ ch:'Stabiles Wachstum, der Finanzplatz wächst.',kr:'Samsung und LG werden Weltmarken.',
+ was:'Nach der Asienkrise investierte Korea massiv in Elektronik, Breitband-Internet und Bildung. Gleichzeitig wuchs die Weltwirtschaft, vor allem China wurde ein riesiger Abnehmer.',
+ chL:'Die Schweiz wuchs ruhig und stabil. Seit 2002 gelten die Bilateralen Verträge mit der EU, unter anderem die Personenfreizügigkeit. Der Finanzplatz und die Pharma-Industrie wuchsen stark.',
+ krL:'Samsung und LG wurden zu Weltmarken für Handys, Fernseher und Speicherchips. Korea hatte eines der schnellsten Internetnetze der Welt.',
+ fazit:'In diesem Jahrzehnt entstand das Korea, das man heute kennt: ein Land, das von wenigen grossen Technologiekonzernen getragen wird.'},
+{y:'2006',t:'Freihandel zwischen der Schweiz und Korea',img:'ev_busan',alt:'Containerhafen in Busan',
+ ch:'Freihandelsabkommen der EFTA mit Korea tritt in Kraft.',kr:'Eines der ersten Freihandelsabkommen Koreas.',
+ was:'Die EFTA-Staaten (Schweiz, Norwegen, Island, Liechtenstein) unterzeichneten am 15. Dezember 2005 in Hongkong ein Freihandelsabkommen mit Korea. Es trat am 1. September 2006 in Kraft. Zölle auf Industriegüter fielen weg.',
+ chL:'Schweizer Uhren, Maschinen und Medikamente kamen billiger nach Korea. Dazu kam ein eigenes Landwirtschaftsabkommen zwischen der Schweiz und Korea. Im Gegenzug machte die Schweiz Zugeständnisse bei nicht sensiblen Agrarprodukten wie Früchten und Gemüse.',
+ krL:'Für Korea war es eines der ersten Freihandelsabkommen überhaupt. Koreanische Autos und Elektronik wurden in Europa günstiger. Korea senkte im Gegenzug Zölle auf Schweizer Käse, Schokolade, Kaffee und Biskuits.',
+ fazit:'Seit 2006 sind die beiden Länder direkte Handelspartner, das macht unseren Vergleich besonders spannend.'},
+{y:'2008',t:'Finanzkrise',img:'se_namsan',alt:'Seoul bei Nacht',
+ ch:'Der Bund rettet die UBS mit 6 Mrd. Franken.',kr:'Exporte minus 20%, der Won verliert 40%.',
+ was:'In den USA platzte eine Immobilienblase. Banken auf der ganzen Welt hatten riskante Wertpapiere gekauft, die plötzlich fast nichts mehr wert waren. Mit dem Konkurs der Bank Lehman Brothers im September 2008 brach Panik aus.',
+ chL:'Am 16.10.2008 stützte der Bund die UBS mit 6 Mrd. Franken, die SNB übernahm faule Papiere in den StabFund. Am Ende kostete die Rettung die Steuerzahler nichts, der Bund verdiente sogar 1,2 Mrd. 2009 schrumpfte die Wirtschaft um 2,1%.',
+ krL:'Die Exporte fielen im November 2008 um fast 20%, die Börse um 41%, und der Won verlor 40% gegenüber dem Dollar. Doch schon Anfang 2009 wuchs Korea wieder, schneller als die meisten Industrieländer.',
+ fazit:'Beide Länder erholten sich schnell. Die Schweiz dank Staat und Nationalbank, Korea dank seiner Exporte nach China.'},
+{y:'2011',t:'Franken zu stark',img:'ev_snb',alt:'Schweizerische Nationalbank in Zürich',
+ ch:'Die SNB führt den Mindestkurs von 1.20 ein.',kr:'Freihandel mit der EU tritt in Kraft.',
+ was:'Wegen der Euro-Schuldenkrise (Griechenland, Italien, Spanien) suchten Anleger einen sicheren Hafen und kauften Franken. Der Euro fiel im August 2011 fast auf einen Franken.',
+ chL:'Der starke Franken machte Schweizer Exporte teuer. Im September 2011 führte die SNB einen Mindestkurs von 1.20 Franken pro Euro ein und kaufte dafür Euro in riesigen Mengen.',
+ krL:'Korea profitierte von einem neuen Freihandelsabkommen mit der EU, das im Juli 2011 in Kraft trat. Koreanische Autos und Elektronik wurden in Europa noch konkurrenzfähiger.',
+ fazit:'Die Schweiz kämpfte mit ihrer zu beliebten Währung, Korea öffnete sich weiter für den Welthandel.'},
+{y:'2015',t:'Frankenschock',img:'ev_coins',alt:'Schweizer Franken Münzen',
+ ch:'Die SNB hebt den Mindestkurs auf.',kr:'Kaum betroffen.',
+ was:'Den Mindestkurs zu verteidigen wurde für die SNB immer teurer. Am 15. Januar 2015 hob sie ihn überraschend auf und senkte gleichzeitig den Leitzins auf minus 0,75%.',
+ chL:'Der Euro fiel kurz unter 1 Franken, der Börsenindex SMI schloss an diesem Tag 8,7% tiefer, zwischendurch waren es sogar über 14%. Die Maschinenindustrie exportierte 6,8% weniger, viele Firmen mussten sparen oder Stellen abbauen. Wegen der Negativzinsen mussten Banken für Geld bei der SNB bezahlen.',
+ krL:'Für Korea hatte der Frankenschock kaum direkte Folgen. Schweizer Produkte wurden für Koreaner aber teurer.',
+ fazit:'Der Frankenschock zeigt, wie stark die Schweizer Industrie vom Wechselkurs abhängt.'},
+{y:'2018',t:'Arbeitszeit',img:'ev_teheran',alt:'Bürohäuser an der Teheran-ro in Seoul',
+ ch:'Höchstarbeitszeit bleibt bei 45 Stunden.',kr:'Die 52 Stunden Woche wird eingeführt.',
+ was:'Korea hatte eine der längsten Arbeitszeiten aller OECD-Länder. 2010 arbeiteten Beschäftigte im Schnitt noch 2163 Stunden pro Jahr. Viele Junge litten unter Überstunden.',
+ chL:'In der Schweiz gilt für Büro- und Industriejobs eine Höchstarbeitszeit von 45 Stunden pro Woche. Im Schnitt arbeitet man rund 1557 Stunden pro Jahr.',
+ krL:'Ab Juli 2018 sank die erlaubte Wochenarbeitszeit in grossen Firmen von 68 auf 52 Stunden. 2025 lag der Schnitt bei 1833 Stunden, immer noch 96 Stunden über dem OECD-Schnitt.',
+ fazit:'Korea arbeitet heute weniger als früher, aber immer noch deutlich mehr als die Schweiz.'},
+{y:'2020',t:'Corona',img:'ev_covid',alt:'Plakat «Bleiben Sie zu Hause» in Zürich',
+ ch:'BIP minus 2,4%, Kurzarbeit für Hunderttausende.',kr:'BIP minus 0,9%, eines der besten Ergebnisse der OECD.',
+ was:'Die Corona-Pandemie legte 2020 weltweit grosse Teile der Wirtschaft lahm. Läden, Restaurants und Grenzen wurden geschlossen.',
+ chL:'Im Frühling 2020 wurde für rund ein Drittel aller Beschäftigten Kurzarbeit angemeldet. Die Wirtschaft schrumpfte um 2,4%, so stark wie seit der Ölkrise in den 1970er Jahren nicht mehr. Der Bund half mit Krediten und Kurzarbeitsgeld.',
+ krL:'Korea testete sehr viel und verhinderte so einen kompletten Lockdown. Die Wirtschaft schrumpfte nur um 0,9%, eines der besten Ergebnisse unter den Industrieländern. Für Korea war es trotzdem der erste Rückgang seit 1998.',
+ fazit:'Beide Länder kamen vergleichsweise gut durch die Pandemie, Korea sogar etwas besser.'},
+{y:'2022',t:'Inflation und Zinswende',img:'ev_boerse',alt:'Gebäude der Börse in Zürich',
+ ch:'Die SNB beendet die Negativzinsen.',kr:'Inflation steigt auf rund 5%.',
+ was:'Nach Corona und wegen des Kriegs in der Ukraine stiegen die Preise für Energie und Lebensmittel weltweit stark. Die Notenbanken erhöhten die Zinsen, um die Inflation zu bremsen.',
+ chL:'Im Juni 2022 erhöhte die SNB zum ersten Mal seit 15 Jahren den Leitzins, im September endeten die Negativzinsen nach fast acht Jahren. Die Inflation stieg auf 3,5%, wegen des starken Frankens weniger als in vielen anderen Ländern.',
+ krL:'In Korea stieg die Inflation auf rund 5%. Die Bank of Korea erhöhte die Zinsen mehrmals stark. Für viele Haushalte mit Krediten wurde das Leben deutlich teurer.',
+ fazit:'Der starke Franken, sonst ein Problem, schützte die Schweiz diesmal vor höheren Preisen.'},
+{y:'2023',t:'Ende der Credit Suisse',img:'zh_para',alt:'Paradeplatz Zürich mit dem früheren Sitz der Credit Suisse',
+ ch:'Die UBS übernimmt die CS für 3 Mrd. Franken.',kr:'Chip-Flaute belastet die Exporte.',
+ was:'Die Credit Suisse, die zweitgrösste Bank der Schweiz, hatte jahrelang Skandale und Verluste. Im März 2023 zogen Kunden in wenigen Tagen Milliarden ab.',
+ chL:'Am 19.3.2023 übernahm die UBS die CS für 3 Mrd. Franken, der Bund gab eine Garantie von 9 Mrd. Seither ist die UBS so gross, dass sie für die Schweiz ein Risiko sein kann.',
+ krL:'Korea kämpfte 2023 mit einer Flaute bei Speicherchips. Die Preise fielen, Samsung und SK Hynix machten deutlich weniger Gewinn, und die Exporte sanken.',
+ fazit:'Beide Länder hängen an einzelnen Riesen: die Schweiz an ihrer Grossbank, Korea an seinen Chipkonzernen.'},
+{y:'2024',t:'Kriegsrecht in Korea',img:'se_night',alt:'Seoul bei Nacht mit dem Lotte World Tower',
+ ch:'Die SNB senkt als eine der ersten Notenbanken die Zinsen.',kr:'Der Won fällt auf den tiefsten Stand seit 2009.',
+ was:'Am 3. Dezember 2024 rief Präsident Yoon Suk Yeol überraschend das Kriegsrecht aus. Das Parlament hob es nach rund sechs Stunden wieder auf, der Präsident wurde später abgesetzt.',
+ chL:'In der Schweiz ging die Inflation zurück. Die SNB senkte im März 2024 als eine der ersten grossen Notenbanken wieder die Zinsen.',
+ krL:'Die Börse fiel, und der Won sank Ende Dezember auf den tiefsten Stand gegenüber dem Dollar seit 2009. Viele Anleger zweifelten an der politischen Stabilität des Landes.',
+ fazit:'Die Krise zeigt: Auch eine starke Wirtschaft braucht politische Stabilität.'},
+{y:'2025',t:'US-Zölle',img:'ev_basel',alt:'Rheinhafen in Basel mit Containern',
+ ch:'39% Zoll, dann Einigung auf 15%.',kr:'Einigung auf 15% gegen 350 Mrd. Dollar Investitionen.',
+ was:'Die USA führten 2025 hohe Zölle auf Importe aus vielen Ländern ein, um ihr Handelsdefizit zu verkleinern. Für jedes Land gab es eigene Zollsätze.',
+ chL:'Im August 2025 verhängten die USA für die Schweiz einen Zusatzzoll von 39%, einer der höchsten Sätze der Welt. Besonders getroffen waren Maschinen, Präzisionsinstrumente und Uhren. Am 14. November 2025 einigten sich die beiden Länder auf 15%, gleich viel wie für die EU, rückwirkend gültig ab diesem Tag.',
+ krL:'Korea einigte sich schon Ende Juli 2025 auf 15% statt der angedrohten 25%. Im Gegenzug versprach Korea Investitionen von 350 Mrd. Dollar in den USA, davon 150 Mrd. für den Schiffbau.',
+ fazit:'Korea verhandelte schneller, die Schweiz kam später zum gleichen Ergebnis.'},
+{y:'2025/26',t:'KI Boom',img:'wafer2',alt:'Chip unter dem Mikroskop',
+ ch:'Starker Bedarf an ICT-Fachkräften.',kr:'Rekordexporte dank KI-Speicherchips.',
+ was:'Künstliche Intelligenz braucht riesige Rechenzentren, und diese brauchen sehr schnelle Speicherchips (HBM). Die Nachfrage nach solchen Chips explodierte.',
+ chL:'Die Schweiz profitiert vor allem über Forschung und Tech-Firmen: Google, Microsoft, Meta, Apple und Anthropic haben Teams in Zürich. Bis 2033 fehlen rund 54\'000 ICT-Fachkräfte.',
+ krL:'Koreas Exporte erreichten 2025 einen Rekord von 709,7 Mrd. Dollar, Chips allein 173,4 Mrd. Samsung und SK Hynix beherrschen rund 80% des Weltmarkts für KI-Speicherchips (HBM).',
+ fazit:'Korea verdient am KI Boom direkt mit Hardware, die Schweiz eher mit Köpfen und Forschung.'}];
+const Y=Array.from({length:26},(_,i)=>2000+i);
+const series={ // Quelle: Weltbank, World Development Indicators (abgerufen 8.12.2026)
+bip:{unit:'Tsd. USD',ch:[39.3, 40.1, 43.1, 49.9, 55.3, 57.1, 59.9, 66.1, 75.1, 72.8, 78.0, 91.9, 87.3, 88.9, 90.5, 85.3, 83.4, 83.6, 87.0, 85.9, 87.5, 96.6, 97.8, 104.4, 107.7, 114.8],kr:[12.7, 12.0, 13.6, 15.2, 17.1, 20.2, 22.6, 25.1, 22.3, 19.9, 24.1, 26.2, 26.6, 28.4, 30.7, 30.2, 30.8, 33.3, 35.4, 33.8, 33.6, 37.5, 34.8, 35.7, 36.2, 36.2]},
+alq:{unit:'%',ch:[2.66, 2.49, 2.92, 4.12, 4.32, 4.44, 4, 3.64, 3.35, 4.11, 4.81, 4.41, 4.49, 4.75, 4.83, 4.8, 4.92, 4.8, 4.71, 4.39, 4.82, 5.01, 4.12, 4.04, 4.34, 4.87],kr:[4.06, 3.7, 3.05, 3.35, 3.42, 3.48, 3.25, 3.01, 2.96, 3.36, 3.32, 2.99, 2.81, 3.07, 3.08, 3.55, 3.65, 3.65, 3.82, 3.75, 3.93, 3.64, 2.86, 2.67, 2.78, 2.68]},
+inf:{unit:'%',ch:[1.56, 0.99, 0.64, 0.64, 0.8, 1.17, 1.06, 0.73, 2.43, -0.48, 0.69, 0.23, -0.69, -0.22, -0.01, -1.14, -0.43, 0.53, 0.94, 0.36, -0.73, 0.58, 2.84, 2.14, 1.06, 0.15],kr:[2.26, 4.07, 2.76, 3.51, 3.59, 2.75, 2.24, 2.53, 4.67, 2.76, 2.94, 4.03, 2.19, 1.3, 1.27, 0.71, 0.97, 1.94, 1.48, 0.38, 0.54, 2.5, 5.09, 3.6, 2.32, 2.12]}};
+const marks=[[2008,'Finanzkrise'],[2015,'Frankenschock'],[2020,'Corona']];
+
+const crit=[
+{n:'Lohn',ch:'IMS: CHF 5\'127 pro Monat. Bachelor: ca. CHF 6\'300 pro Monat (rund CHF 81\'900 pro Jahr). Abzüge ca. 23%.',kr:'Naver, Kakao: CHF 31\'200 bis 37\'400 pro Jahr. Samsung: bis CHF 38\'700. Kleine Firmen: CHF 17\'500 bis 21\'200. Abzüge ca. 18%.',why:'Mit Bachelor verdient man in der Schweiz mehr als doppelt so viel, und ohne Bachelor kann man in Korea gar nicht arbeiten.',a:[
+['Einstieg ohne Studium','IMS (EFZ mit BM): CHF 5\'127 pro Monat, bei 13 Monatslöhnen rund CHF 66\'650 pro Jahr. EFZ ohne BM: CHF 5\'000',10,'Nicht möglich: kein Arbeitsvisum ohne Bachelor oder 5 Jahre Erfahrung',1],
+['Einstieg mit Bachelor','Rund CHF 6\'300 pro Monat, bei 13 Monatslöhnen rund CHF 81\'900 pro Jahr. Mit Master: CHF 6\'923 (2025)',10,'Naver, Kakao: CHF 31\'200 bis 37\'400 pro Jahr. Samsung Halbleiter: CHF 34\'300 bis 38\'700. Kleine Firmen: CHF 17\'500 bis 21\'200. Erwartung Jobsuchende 2026: CHF 26\'800',4],
+['Lohn nach Firmengrösse','Keine so grosse Lücke, Lohn hängt v.a. von Abschluss und Erfahrung ab',9,'Ab 300 Angestellte: CHF 4\'035 pro Monat. Unter 300: CHF 2\'327. Grosse Lücke zwischen Konzernen und KMU',2],
+['Abzüge','Bei CHF 6\'500 brutto in Zürich rund 23%, ca. CHF 5\'000 netto',10,'Bei 50 Mio. KRW Jahreslohn rund 18%, netto ca. CHF 2\'138 pro Monat',4],
+['Entwicklung','Einstieg nach Lehre 2019: CHF 4\'615 (4\'700 mit BM), 2026: CHF 5\'000 (5\'127 mit BM)',7,'Mindestlohn 2026: ca. CHF 1\'345 pro Monat. Einstiegserwartung 2026 um 10% gesunken',1]]},
+{n:'Lebensstandard',ch:'HDI Rang 2, Happiness Report Rang 10, 1\'557 Arbeitsstunden pro Jahr, 4 Wochen Ferien.',kr:'HDI Rang 20, Happiness Report Rang 67, 1\'833 Arbeitsstunden, 15 Tage Ferien. Letzter Platz der OECD bei sozialer Unterstützung.',why:'Beide stehen gut da, aber die Schweiz hat weniger Arbeitsstunden, fast doppelt so viele Ferien und zufriedenere Menschen.',a:[
+['Human Development Index (UNO)','Rang 2 (0.970)',10,'Rang 20 (0.937)',8],
+['World Happiness Report 2026','Rang 10 von 147',9,'Rang 67 von 147',6],
+['OECD Better Life Index 2026','Am wenigsten negative Gefühle aller OECD Länder',10,'Rang 19 von 38. Stark bei Wohnen und Bildung, Lebenserwartung 83,5 Jahre. Letzter Platz bei sozialer Unterstützung',6],
+['Arbeitszeit pro Jahr','1\'557 Stunden (2023)',7,'1\'833 Stunden (2025), 96 über OECD Schnitt. 2010 noch 2\'163',4],
+['Ferien (gesetzlich)','Mindestens 4 Wochen (unter 20 Jahren 5)',9,'15 Tage nach dem ersten Jahr, steigt langsam mit Dienstjahren',5]]},
+{n:'Lebenskosten',ch:'Zürich ist die teuerste Stadt der Welt. Miete ca. CHF 1\'690, Krankenkasse junge Erwachsene CHF 339 pro Monat.',kr:'Rund halb so teuer. Miete 1 Zimmer Seoul ca. CHF 436 plus CHF 12\'470 Kaution. Krankenkasse ca. CHF 79.',why:'Die einzige Runde für Korea: Leben ist rund halb so teuer, nur die riesige Kaution macht den Start schwer.',a:[
+['Allgemein','Zürich laut Numbeo 2026 teuerste Stadt der Welt, Lebenskostenindex 126',1,'Lebenskostenindex 64, also rund halb so teuer',6],
+['Miete','Typische 75 m² Wohnung Stadt Zürich: CHF 1\'690. Freier Markt: CHF 1\'990. Gemeinnützig: CHF 1\'150',3,'1 Zimmer (ca. 24 m²) Seoul: CHF 436 pro Monat plus CHF 12\'470 Kaution. Je nach Bezirk CHF 312 bis 698',6],
+['Besonderheit Wohnen','Normales Mietsystem, Kaution meist 3 Monatsmieten',8,'Jeonse: statt Miete riesige Kaution, Median CHF 143\'000. Für Einsteiger kaum machbar, darum meist Kaution plus Miete (Wolse)',2],
+['Krankenkasse','Junge Erwachsene 2027: CHF 338.80 pro Monat. Erwachsene: CHF 487.60',3,'Lohnprozent, bei 40 Mio. KRW Lohn ca. CHF 79 pro Monat',7]]},
+{n:'Zukunftsmöglichkeiten',ch:'Steile Lohnkurve, nach 2 bis 3 Jahren oft über CHF 6\'500. Aufstieg nach Leistung. Englisch reicht in Tech Firmen.',kr:'Lohn steigt nach Dienstjahren (Senioritätsprinzip). Einsteigerstellen in IT 2025 minus 67%. Intern oft Koreanisch.',why:'In der Schweiz zählt Leistung, in Korea eher die Dienstjahre, und dort brechen die Einsteigerstellen in der IT ein.',a:[
+['Lohnentwicklung','IT hat eine der steilsten Lohnkurven, nach 2 bis 3 Jahren oft über CHF 6\'500',7,'Senioritätsprinzip: stärkste Kopplung an Dienstjahre aller OECD Länder',3],
+['Aufstieg','Eher nach Leistung und Weiterbildung',7,'Langsamer Wandel: Kia führt 2025 teilweise Leistungslöhne ein',4],
+['Einstiegschancen','Arbeitslosigkeit in ICT Berufen 2026 gestiegen, KI als mögliche Ursache',5,'Einsteigerstellen grosser Firmen 2025: minus 43%, in IT und Telekom minus 67%. Jugendbeschäftigung 44 Monate in Folge gesunken',3],
+['Sprache','Internationale Tech Firmen arbeiten auf Englisch, Deutsch nicht nötig',7,'Coupang arbeitet auf Englisch, Naver und Kakao intern stark Koreanisch',6]]},
+{n:'Weiterbildung',ch:'IMS öffnet direkt die FH. ZHAW: CHF 720 pro Semester. Bachelor bringt rund CHF 1\'200 mehr Lohn pro Monat.',kr:'Bachelor ist Pflicht. Studium CHF 2\'625 (staatlich) bis 4\'760 (privat) pro Jahr. 70% der Jungen haben einen Uni-Abschluss.',why:'Beide sind stark, aber die Schweiz macht den Weg von der IMS an die FH besonders einfach und günstig.',a:[
+['Zugang','IMS (BM) öffnet direkt die Fachhochschule, mit Passerelle auch Uni oder ETH. Alternativen: HF Informatik, eidg. Fachausweis',10,'Bachelor ist Grundvoraussetzung. 69,7% der 25 bis 34 Jährigen haben einen Hochschulabschluss (OECD 47,4%)',9],
+['Kosten Studium','ZHAW Bachelor: CHF 720 pro Semester',10,'Private Uni: CHF 4\'760 pro Jahr, staatliche Uni: CHF 2\'625 pro Jahr',9],
+['Besonderes','Teilzeitstudium neben dem Job üblich',10,'Firmenprogramme wie Samsung SSAFY (10\'000 Entwickler in 7 Jahren), aber nur für Koreaner',7]]},
+{n:'Prestige',ch:'Google Zürich mit über 5\'000 Leuten, dazu Meta, Apple, Microsoft, Anthropic. Global Innovation Index Rang 1.',kr:'Samsung, SK Hynix, Hyundai, LG. Global Innovation Index Rang 4. Firmen eher auf den Heimmarkt ausgerichtet.',why:'Beide haben Weltfirmen und gehören zur Innovations-Spitze, Korea ist aber stärker auf den Heimmarkt ausgerichtet.',a:[
+['Grosse Arbeitgeber','Google Zürich: über 5\'000 Leute, grösster Standort ausserhalb der USA. Anthropic, Meta, Apple, Microsoft mit Teams in Zürich',10,'Samsung, SK Hynix, Hyundai, LG als Weltmarken. SK Hynix 2026 Rang 210 der Fortune Global 500. Naver, Kakao, Coupang, Krafton',10],
+['Innovation','Global Innovation Index 2025: Rang 1',10,'Global Innovation Index 2025: Rang 4',10],
+['Internationalität','Englisch als Arbeitssprache in internationalen Firmen',9,'Tech Firmen grösstenteils auf den Heimmarkt beschränkt. Samsung verlangt von Ausländern Koreanisch (TOPIK Level 3)',7]]},
+{n:'Zukunftsbeständigkeit',ch:'Bis 2033 fehlen rund 54\'000 ICT Fachkräfte. Die Bevölkerung wächst auf 10,5 Mio. bis 2055.',kr:'Geburtenrate 0,8. Die Bevölkerung schrumpft auf 36 Mio. bis 2072. Das Wachstum könnte auf 0,6% fallen.',why:'Beide Länder altern, aber Korea schrumpft dramatisch, während die Schweiz durch Zuwanderung weiter wächst.',a:[
+['Fachkräftebedarf','Bis 2033 werden 128\'600 zusätzliche ICT Fachkräfte gebraucht, Lücke ca. 54\'000. Aber 2025 erstmals Überangebot bei ICT Profilen',5,'Halbleiter boomen dank KI, trotzdem keine Besserung bei der Jugendbeschäftigung',5],
+['Bevölkerung','Wächst bis 2055 auf ca. 10,5 Mio., ab 2035 nur noch durch Zuwanderung. Anteil über 65: ca. ein Viertel',4,'Geburtenrate 2025: 0,80 (Tiefst 0,72 in 2023). Schrumpft von 51,8 auf 36,2 Mio. bis 2072',1],
+['Wirtschaftswachstum','Stabil, gilt als krisenfest',10,'Potenzialwachstum könnte bis 2045 bis 2049 auf 0,6% fallen',6]]}];
+crit.forEach(c=>{c.pc=c.a.reduce((s,r)=>s+r[2],0)/c.a.length;c.pk=c.a.reduce((s,r)=>s+r[4],0)/c.a.length});
+const startW=[4,3,3,3,2,2,3]; // 20/15/15/15/10/10/15 %
+const sources=[
+['UBS Rettung 2008','EFD Faktenblatt',''],['UBS Rettung 16.10.2008','finews',''],['CS Übernahme 2023','SRF',''],['Frankenschock 2015','swissinfo',''],['Frankenschock Folgen','vol.at',''],
+['Korea in der Finanzkrise 2008','KDI Development Overview',''],['Korea Asienkrise 1997','KEIA',''],['Samsung und SK Hynix HBM Marktanteil','Al Jazeera',''],['Steckbrief Zahlen','Georank (Weltbank)',''],
+['BIP pro Kopf, Arbeitslosigkeit, Inflation, Bevölkerung, BIP 2000–2025','Weltbank, World Development Indicators','https://data.worldbank.org/'],
+['Koreas Exporte 2025 auf Rekord','Korea JoongAng Daily','https://www.koreajoongangdaily.com/news/2026-01-01/business/economy/Koreas-exports-reach-alltime-high-of-7097-billion-in-2025/2490918'],
+['Freihandelsabkommen EFTA–Korea, in Kraft seit 1.9.2006','SECO','https://www.seco.admin.ch/de/freihandelsabkommen-republik-korea'],
+['Agrar-Konzessionen der Freihandelsabkommen','Bundesamt für Landwirtschaft','https://www.blw.admin.ch/blw/en/home/international/agrarmaerkte-und-agrarhandel/freihandelsabkommen/efta-abkommen.html'],
+['BIP Schweiz 2009 und 2020','SECO','https://www.newsd.admin.ch/newsd/message/attachments/65477.pdf'],
+['BIP Schweiz 2020 revidiert (–2,4%)','Blick / BFS','https://www.blick.ch/wirtschaft/bruttoinlandprodukt-taucht-so-viel-weniger-verdiente-die-schweiz-im-corona-jahr-2020-id16781299.html'],
+['Kurzarbeit Frühling 2020','SECO Konjunkturtendenzen Sommer 2020','https://www.newsd.admin.ch/newsd/message/attachments/61540.pdf'],
+['BIP Korea 2020 revidiert (–0,9%)','Korea JoongAng Daily','https://v.daum.net/v/20210609181602813'],
+['SMI am 15.1.2015','SRF','https://www.srf.ch/news/wirtschaft/wirtschaft-smi-faellt-nach-aufhebung-des-euro-mindestkurses-auf-8400-punkte'],
+['SNB Zinswende 2022','SRF','https://www.srf.ch/news/wirtschaft/leitzins-erhoehung-nationalbank-beendet-das-zeitalter-der-negativzinsen'],
+['Kriegsrecht in Korea, Won auf Tiefststand','Korea Times','https://www.koreatimes.co.kr/economy/20250126/south-korean-won-suffers-second-steepest-depreciation-in-december-amid-martial-law-turmoil'],
+['US-Zölle Schweiz: 39% auf 15%','Bundesrat / admin.ch','https://www.admin.ch/de/newnsb/L6leIAwrwS1PWKnVDYNOY'],
+['US-Zölle Korea: 15% und 350 Mrd. Dollar','Korea Times','https://www.koreatimes.co.kr/foreignaffairs/20250731/us-lowers-tariffs-on-korea-to-15-in-return-for-350-bil-in-investments'],
+['Global Innovation Index 2025','WIPO','https://www.wipo.int/pressroom/de/articles/2025/article_0009.html'],
+['Human Development Index 2025','UNDP','https://www.undp.org/policy-centre/seoul/press-releases/undp-launches-human-development-report-2025-republic-korea-emphasizing-human-choices-age-ai'],
+['World Happiness Report 2026','Forbes Australia','https://www.forbes.com.au/life/lifestyle/ranked-the-25-happiest-countries-in-the-world-in-2026/']];
+const f1=n=>n.toFixed(1).replace('.',',');
+
+
+const pics=[
+['Zürich Skyline','sdh_zh','CC BY 2.0','https://commons.wikimedia.org/wiki/File:The_Zurich_skyline.jpg'],
+['Seoul Skyline Night 2018','mauveine.kim','CC0','https://commons.wikimedia.org/wiki/File:Seoul_Skyline_Night_2018.jpg'],
+['Grossmünster und Limmat','Jakub Hałun','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Grossm%C3%BCnster_and_Limmat_River,_Zurich,_20250330_1239_7929.jpg'],
+['Gyeonghoeru, Gyeongbokgung','Frank Schulenburg','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Gyeonghoeru_(Royal_Banquet_Hall)_at_Gyeongbokgung_Palace,_Seoul.jpg'],
+['Seoul von Namsan','Matt Kieffer','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Seoul_city_skyline_at_night_from_Namsan_Mountain_(49174548523).jpg'],
+['Wafer','Sangitiana Fararano','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Wafer_20110212.jpg'],
+['Yeouido bei Nacht','Bryan Dorrough','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Yeouido_Night_View_2010.jpg'],
+['Paradeplatz Zürich','Dietmar Rabich','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_(CH),_Paradeplatz_--_2011_--_1381.jpg'],
+['Chip (AMD3101E)','Mister rf','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:AMD3101E.jpg'],
+['ETH Zürich Hauptgebäude','Leonhard Lenz','CC0','https://commons.wikimedia.org/wiki/File:Hauptgeb%C3%A4ude_der_ETH_Z%C3%BCrich_and_Polyterrasse_2022-09-24_01.jpg'],
+['Grossmünster bei Nacht','Ludovic Delot','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Grossm%C3%BCnster_in_Z%C3%BCrich_at_night_(2025-12-11,_DLTL4556).jpg'],
+['Lotte World Tower','Ox1997cow','CC BY 3.0','https://commons.wikimedia.org/wiki/File:Lotte_World_Tower_near_Cheongdam_Bridge.jpg'],
+['Nasdaq MarketSite','Luca Marfè','CC BY 2.0','https://commons.wikimedia.org/wiki/File:NASDAQ_Market_Site_201506.jpg'],
+['Schweizerische Nationalbank Zürich','Fred Romero','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Schweizerische_Nationalbank_(48683041652).jpg'],
+['Schweizer Münzen','Exploratorium efimeros','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Swiss_coins.jpg'],
+['Teheran-ro, Seoul','S h y numis','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Teheran-ro_01.jpg'],
+['Bleiben Sie zu Hause, Zürich','EconAmbiente','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Bleiben_Sie_zu_Hause_Covid-19_Z%C3%BCrich.jpg'],
+['Containerhafen Busan','Niels Johannes','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Busan_Container_Terminal_2006.jpg'],
+['Rheinhafen Basel','PantaRhei','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Basel_-_Rheinhafen_Kleinh%C3%BCningen_Bild_6.jpg'],
+['Börse Zürich','Ikiwaner','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Zuerich_Boerse.jpg'],
+['3D-Modell Platine «Circuit Board»','Poly Haven','CC0','https://polyhaven.com/a/circuit_board']];
+const critImg={0:['zh_para','Paradeplatz in Zürich mit Banken und Tram'],4:['zh_eth','Hauptgebäude der ETH Zürich'],5:['wafer2','Chip unter dem Mikroskop']};
+
+/* ---------- Steckbrief ---------- */
+$('#steck').innerHTML=steck.filter(r=>r[0]!=='Währung').map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---------- Chronik ---------- */
+const car=$('#car');
+car.innerHTML=events.map((e,i)=>`<article class="ev"><div class="ht"><img src="img/${e.img}.jpg" alt="${esc(e.alt)}" loading="lazy"></div><div class="yr">${esc(e.y)}</div><h3>${esc(e.t)}</h3>${e.ch?`<p><b class="chc">Schweiz</b>${esc(e.ch)}</p>`:''}${e.kr?`<p><b class="krc">Südkorea</b>${esc(e.kr)}</p>`:''}<button class="more open" data-i="${i}" aria-haspopup="dialog">Ganzen Artikel lesen ☞</button></article>`).join('');
+const stepBy=d=>{const s=car.querySelector('.ev');car.scrollBy({left:d*s.offsetWidth*2,behavior:RM?'auto':'smooth'})};
+$('#prev').addEventListener('click',()=>stepBy(-1));$('#next').addEventListener('click',()=>stepBy(1));
+car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();stepBy(1)}if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-1)}});
+const carPos=$('#carPos');const posUpd=()=>{const evs=[...car.children];const L=car.getBoundingClientRect().left;const f=evs.find(x=>x.getBoundingClientRect().right>L+20)||evs[0];const lst=[...evs].reverse().find(x=>x.getBoundingClientRect().left<car.getBoundingClientRect().right-20)||evs[evs.length-1];carPos.textContent=`${f.querySelector('.yr').textContent} bis ${lst.querySelector('.yr').textContent} · ${events.length} Artikel`};
+car.addEventListener('scroll',()=>requestAnimationFrame(posUpd),{passive:true});new ResizeObserver(posUpd).observe(car);
+
+/* ---------- Detail-Artikel ---------- */
+const dlg=$('#evd'),dBody=$('#evdBody');let cur=0,lastFocus=null;
+const showEv=i=>{cur=(i+events.length)%events.length;const e=events[cur];
+dBody.innerHTML=`<div class="dtext"><div class="dk"><span class="cap">Chronik · ${esc(e.y)}</span><span class="cap mute">Seite 3</span></div><h3 id="evdT">${esc(e.t)}</h3>
+<div class="ht color"><img src="img/${e.img}.jpg" alt="${esc(e.alt)}"></div><p class="figcap">${esc(e.alt)}.</p>
+<p class="dlead">${esc(e.was)}</p>
+<div class="dcols"><section><h4 class="chc">Folgen für die Schweiz</h4><p>${esc(e.chL)}</p></section><section><h4 class="krc">Folgen für Südkorea</h4><p>${esc(e.krL)}</p></section></div>
+<p class="dfazit">${esc(e.fazit)}</p></div>`;
+$('#evdCount').textContent=`Artikel ${cur+1} von ${events.length}`;dlg.querySelector('.sheet').scrollTop=0};
+const openEv=i=>{lastFocus=document.activeElement;showEv(i);dlg.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>dlg.classList.add('on'));$('#evdClose').focus()};
+const closeEv=()=>{dlg.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{dlg.hidden=true},RM?0:250);lastFocus&&lastFocus.focus()};
+car.addEventListener('click',e=>{const b=e.target.closest('.open');if(b)openEv(+b.dataset.i)});
+$('#evdClose').addEventListener('click',closeEv);$('#evdPrev').addEventListener('click',()=>showEv(cur-1));$('#evdNext').addEventListener('click',()=>showEv(cur+1));
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeEv()});
+document.addEventListener('keydown',e=>{if(dlg.hidden)return;if(e.key==='Escape')closeEv();if(e.key==='ArrowRight')showEv(cur+1);if(e.key==='ArrowLeft')showEv(cur-1);
+if(e.key==='Tab'){const f=[...dlg.querySelectorAll('button')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+
+/* ---------- Kriterien ---------- */
+$('#crit').innerHTML=[0,1,2,4,3,6,5].map(i=>{const c=crit[i];const im=critImg[i];return `<article class="art rv${im?' full':''}${i===4?' flip':''}" id="k${i}">${im?`<div class="ht"><img src="img/${im[0]}.jpg" alt="${esc(im[1])}" loading="lazy"></div>`:''}<div style="display:flex;flex-direction:column"><span class="cap">${esc(c.n)} · ${c.pc>c.pk?'Vorteil Schweiz':'Vorteil Südkorea'}</span><h3>${esc(c.why)}</h3>
+<div class="sc"><div class="chc"><div class="n">${f1(c.pc)}</div><div class="l">Schweiz</div><div class="b"><i style="--w:${c.pc*10}%"></i></div></div><div class="krc"><div class="n">${f1(c.pk)}</div><div class="l">Südkorea</div><div class="b"><i style="--w:${c.pk*10}%"></i></div></div></div>
+<div class="facts"><p><b class="chc">Schweiz</b>${esc(c.ch)}</p><p><b class="krc">Südkorea</b>${esc(c.kr)}</p></div>
+<details><summary>Alle Einzelpunkte</summary>${c.a.map(r=>`<div class="asp"><h4>${esc(r[0])}</h4><div class="two"><p><em class="chc">${r[2]}</em>${esc(r[1])}</p><p><em class="krc">${r[4]}</em>${esc(r[3])}</p></div></div>`).join('')}</details></div></article>`}).join('');
+
+/* ---------- Kolophon ---------- */
+$('#src').innerHTML=sources.map(s=>`<li><span>${s[2]?`<a href="${esc(s[2])}">${esc(s[0])}</a>`:esc(s[0])}</span><i></i><span>${esc(s[1])}</span></li>`).join('');
+$('#pics').innerHTML=pics.map(p=>`<li><span><a href="${esc(p[3])}">${esc(p[0])}</a></span><i></i><span>${esc(p[1])} · ${esc(p[2])}</span></li>`).join('');
+
+/* ---------- Ausgabe (Nacht/Tag) ---------- */
+const root=document.documentElement,edTxt=$('#edTxt'),edBtn=$('#edBtn');
+let ed='day';try{ed=localStorage.getItem('chkr-ed2')||'day'}catch(e){}
+const isDark=()=>ed==='night';
+const edApply=()=>{root.setAttribute('data-ed',ed);root.style.setProperty('color-scheme',isDark()?'dark':'light','important');edTxt.textContent=isDark()?'Hellmodus':'Dunkelmodus';edBtn.setAttribute('aria-pressed',isDark());dispatchEvent(new Event('chkr-ed'))};
+edBtn.addEventListener('click',()=>{ed=isDark()?'day':'night';try{localStorage.setItem('chkr-ed2',ed)}catch(e){}edApply()});
+new MutationObserver(()=>{if(root.style.getPropertyValue('color-scheme')!==(isDark()?'dark':'light'))edApply()}).observe(root,{attributes:true,attributeFilter:['data-theme','style']});
+edApply();
+
+/* ---------- Inhalt, Fortschritt, Rubrik ---------- */
+const secs=[['#start','Titelseite','1','var(--cr)'],['#ueberblick','Überblick','2','var(--cy)',[['#steckbrief','Steckbrief']]],['#geschichte','Geschichte','3','var(--pk)',[['#car','Chronik'],['#diagramm','Diagramme'],['#zwischenfazit','Zwischenfazit']]],
+['#vergleich','Kriterien','4','var(--ye)',crit.map((c,i)=>['#k'+i,c.n])],['#nutzwert','Rechner','5','var(--li)'],['#fazit','Fazit','6','var(--mi)'],['#quellen','Kolophon','Letzte','var(--pe)']];
+const ixL=$('#ixList'),ixBtn=$('#ixBtn'),ixp=$('#ixp');
+ixL.innerHTML=secs.map(([h,n,p,c,sub])=>`<li><a class="ixrow" href="${h}" data-h="${h}"><span>${esc(n)}</span><i></i><b>${p}</b></a>${sub?`<div class="subs">${sub.map(([h2,n2])=>`<a href="${h2}">${esc(n2)}</a>`).join('')}</div>`:''}</li>`).join('');
+const ticks=$('#ticks');ticks.innerHTML='<i></i>'.repeat(12);const tk=[...ticks.children];
+const tabs=$$('.tabs a');let curSec=0;
+const ixClose=()=>{ixp.hidden=true;ixBtn.setAttribute('aria-expanded','false')};
+ixBtn.addEventListener('click',e=>{e.stopPropagation();const o=ixp.hidden;ixp.hidden=!o;ixBtn.setAttribute('aria-expanded',o);if(o){const a=ixL.querySelector('.ixrow.cur')||ixL.querySelector('a');a.focus({preventScroll:true})}});
+ixL.addEventListener('click',e=>{if(e.target.closest('a'))ixClose()});
+document.addEventListener('click',e=>{if(!ixp.hidden&&!e.target.closest('#ixp')&&!e.target.closest('#ixBtn'))ixClose()});
+document.addEventListener('keydown',e=>{if(ixp.hidden)return;if(e.key==='Escape'){ixClose();ixBtn.focus()}const as=[...ixL.querySelectorAll('a')],i=as.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();as[(i+1)%as.length].focus()}if(e.key==='ArrowUp'){e.preventDefault();as[(i-1+as.length)%as.length].focus()}});
+
+/* ---------- Reveal + Zähler ---------- */
+const countUp=el=>{const end=+el.dataset.count;if(RM){el.textContent=end.toLocaleString('de-CH');return}const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-p,4);el.textContent=(p<1?Math.round(end*e):end).toLocaleString('de-CH');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');el.querySelectorAll('[data-count]').forEach(countUp);io.unobserve(el)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+
+let ticking=false;
+const onScroll=()=>{ticking=false;const h=document.documentElement,p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);
+const pc=Math.round(p*100);$('#progTxt').textContent=pc+'% gelesen';$('#ixPct').textContent=pc+'% gelesen';const n=Math.round(p*tk.length);tk.forEach((t,i)=>t.classList.toggle('on',i<n));
+let k=0;secs.forEach((s,i)=>{const el=$(s[0]);if(el&&el.getBoundingClientRect().top<innerHeight*.35)k=i});
+if(k!==curSec||!onScroll.done){curSec=k;onScroll.done=1;const s=secs[k];$('#ixCtx').textContent=`Seite ${s[2]} · ${s[1]}`;$('#ixSw').style.background=s[3];
+ixL.querySelectorAll('.ixrow').forEach(a=>a.classList.toggle('cur',a.dataset.h===s[0]));tabs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===s[0]))}};
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});addEventListener('resize',onScroll);onScroll();
+
+/* ---------- Diagramm ---------- */
+const box=$('#chart'),svg=box.querySelector('svg');let key='bip',anim=false,geo=null;
+const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;const d=series[key],small=W<520;
+const L=small?30:42,R=small?44:62,T=30,B=26;const all=d.ch.concat(d.kr);let lo=Math.min(0,...all),hi=Math.max(...all);
+const st=key==='bip'?20:1;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;const gs=key==='bip'?st:(hi-lo>4?2:1);
+const x=y=>L+(y-2000)/25*(W-L-R),yv=v=>T+(hi-v)/(hi-lo)*(H-T-B);geo={x,yv,L,R,W};
+let g='';for(let v=lo;v<=hi+1e-9;v+=gs){g+=`<line x1="${L}" x2="${W-R}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--rule)" stroke-width="${v===0?1.2:.5}" ${v===0?'':'stroke-dasharray="1 3"'}/><text x="${L-8}" y="${yv(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}
+for(let y=2000;y<=2025;y+=small?10:5)g+=`<text x="${x(y)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${y}</text>`;
+marks.forEach(([y,l])=>{g+=`<line x1="${x(y)}" x2="${x(y)}" y1="${T-6}" y2="${H-B}" stroke="var(--ink)" stroke-width=".7" stroke-dasharray="3 3"/><text x="${x(y)}" y="${T-12}" text-anchor="middle" font-size="11" font-weight="700" letter-spacing=".06em" fill="var(--ink)">${small?y:l.toUpperCase()}</text>`});
+const path=a=>a.map((v,i)=>(i?'L':'M')+x(Y[i]).toFixed(1)+' '+yv(v).toFixed(1)).join('');
+const cls=anim&&!RM?'ln go':'ln';
+const y0=yv(Math.max(lo,0)),area=a=>path(a)+`L${x(2025).toFixed(1)} ${y0}L${x(2000).toFixed(1)} ${y0}Z`;
+g+=`<defs><pattern id="pch" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="var(--ch)"/></pattern><pattern id="pkr" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="var(--kr)"/></pattern></defs>`;
+g+=`<path d="${area(d.ch)}" fill="url(#pch)" opacity=".45"/><path d="${area(d.kr)}" fill="url(#pkr)" opacity=".45"/>`;
+const ex=x(2025),ec=yv(d.ch[25]),ek=yv(d.kr[25]),sep=Math.abs(ec-ek)<16?(ec<ek?-8:8):0;
+g+=`<circle cx="${ex}" cy="${ec}" r="4" fill="var(--ch)"/><circle cx="${ex}" cy="${ek}" r="4" fill="var(--kr)"/><text x="${ex+9}" y="${ec+4+sep}" font-size="13" font-weight="700" fill="var(--ch)">${f1(d.ch[25])}</text><text x="${ex+9}" y="${ek+4-sep}" font-size="13" font-weight="700" fill="var(--kr)">${f1(d.kr[25])}</text>`;
+g+=`<path class="${cls}" pathLength="1" d="${path(d.ch)}" stroke="var(--ch)"/><path class="${cls}" pathLength="1" d="${path(d.kr)}" stroke="var(--kr)" style="animation-delay:.15s"/>`;
+g+=`<text x="${L}" y="${T+14}" font-size="12" fill="var(--mute)" dx="6">${d.unit}</text><g id="hov"></g>`;
+svg.innerHTML=g;anim=false};
+const ro=new ResizeObserver(draw);ro.observe(box);
+const cio=new IntersectionObserver(e=>{if(e[0].isIntersecting){anim=true;draw();cio.disconnect()}},{threshold:.4});cio.observe(box);
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{$$('#tabs button').forEach(o=>o.setAttribute('aria-selected',o===b));key=b.dataset.k;anim=true;draw()}));
+const read=$('#read');
+box.addEventListener('pointermove',ev=>{if(!geo)return;const r=box.getBoundingClientRect(),px=ev.clientX-r.left;const i=Math.max(0,Math.min(25,Math.round((px-geo.L)/(geo.W-geo.L-geo.R)*25)));const d=series[key],X=geo.x(Y[i]);
+svg.querySelector('#hov').innerHTML=`<line x1="${X}" x2="${X}" y1="24" y2="${box.clientHeight-26}" stroke="var(--ink)" stroke-width=".8"/><circle cx="${X}" cy="${geo.yv(d.ch[i])}" r="5" fill="var(--ch)" stroke="var(--paper)" stroke-width="2"/><circle cx="${X}" cy="${geo.yv(d.kr[i])}" r="5" fill="var(--kr)" stroke="var(--paper)" stroke-width="2"/>`;
+read.innerHTML=`<strong style="color:var(--ink)">${Y[i]}</strong> · <span class="chc">Schweiz ${f1(d.ch[i])} ${d.unit}</span> · <span class="krc">Südkorea ${f1(d.kr[i])} ${d.unit}</span>`});
+
+/* ---------- Nutzwertanalyse ---------- */
+let scaleTarget=0;
+$('#sliders').innerHTML=crit.map((c,i)=>`<div class="sl"><label for="w${i}">${esc(c.n)}</label><output id="o${i}" for="w${i}"></output><input type="range" id="w${i}" min="0" max="10" step="1" value="${startW[i]}"></div>`).join('');
+const ins=crit.map((_,i)=>$('#w'+i));
+const calc=()=>{const w=ins.map(e=>+e.value),sum=w.reduce((a,b)=>a+b,0);
+ins.forEach((e,i)=>{$('#o'+i).textContent=(sum?Math.round(w[i]/sum*100):0)+' %';e.style.setProperty('--p',w[i]*10+'%')});
+let ch=0,kr=0;if(sum)crit.forEach((c,i)=>{ch+=w[i]/sum*c.pc;kr+=w[i]/sum*c.pk});
+$('#sch').textContent=ch.toFixed(2);$('#skr').textContent=kr.toFixed(2);
+const wn=$('#winner');
+if(!sum){wn.textContent='Schieb mindestens einen Regler hoch.';scaleTarget=0}
+else if(Math.abs(ch-kr)<.005){wn.textContent='Unentschieden.';scaleTarget=0}
+else{wn.innerHTML=`Für dich passt besser: <span class="${ch>kr?'chc':'krc'}">${ch>kr?'Schweiz':'Südkorea'}</span>.`;scaleTarget=Math.max(-.38,Math.min(.38,(ch-kr)*.11))}window.__scaleTarget=scaleTarget};
+ins.forEach(e=>e.addEventListener('input',calc));
+const onlyBtn=$('#only'),menu=$('#onlyMenu'),onlyLab=$('#onlyLab');
+menu.innerHTML=crit.map((c,i)=>`<button role="menuitem" data-i="${i}"><span>${esc(c.n)}</span><i></i><small>${f1(c.pc)} : ${f1(c.pk)}</small></button>`).join('')+'<hr><button role="menuitem" data-i="all"><span>Alle Kategorien</span></button>';
+const closeMenu=()=>{menu.hidden=true;onlyBtn.setAttribute('aria-expanded','false')};
+onlyBtn.addEventListener('click',e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;onlyBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()});
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.i;
+if(k==='all'){ins.forEach((el,i)=>el.value=startW[i]);onlyLab.textContent='Nur eine Kategorie'}else{ins.forEach((el,i)=>el.value=i===+k?10:0);onlyLab.textContent='Nur '+crit[+k].n}
+calc();closeMenu();onlyBtn.focus()});
+menu.addEventListener('keydown',e=>{const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement);
+if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}if(e.key==='Escape'){closeMenu();onlyBtn.focus()}});
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.dd'))closeMenu()});
+ins.forEach(e=>e.addEventListener('input',()=>{onlyLab.textContent='Nur eine Kategorie'}));
+$('#reset').addEventListener('click',()=>{ins.forEach((e,i)=>e.value=startW[i]);onlyLab.textContent='Nur eine Kategorie';calc()});
+calc();
+}
+</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement,RMq=matchMedia('(prefers-reduced-motion: reduce)');
+let on;try{on=localStorage.getItem('chkr-motion')}catch(e){}
+on=on?on==='1':true;
+const setMo=v=>{on=v;root.classList.toggle('mo',v);$('#motTxt').textContent=v?'Bewegung aus':'Bewegung an';$('#motBtn').setAttribute('aria-pressed',!v);try{localStorage.setItem('chkr-motion',v?'1':'0')}catch(e){}if(!v){$$('.px img').forEach(i=>i.style.removeProperty('--py'));document.body.style.setProperty('--sk','0deg')}};
+
+/* Text in Wörter / Buchstaben zerlegen */
+const splitWords=(el,start=0)=>{let i=start;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const f=document.createDocumentFragment();parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className='w';const s=document.createElement('span');s.textContent=p;s.style.setProperty('--i',i++);w.append(s);f.append(w)});c.replaceWith(f)}else if(c.nodeType===1)walk(c)})};walk(el);return i};
+const splitChars=el=>{const txt=el.textContent;el.setAttribute('aria-label',txt);el.textContent='';[...txt].forEach((ch,i)=>{const s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=ch===' '?' ':ch;s.style.setProperty('--i',i);el.append(s)})};
+splitWords($('.head'));
+$$('.kicker').forEach(k=>splitWords(k));
+$$('.sh h2').forEach(splitChars);
+splitChars($('.verdict span'));
+$$('.quote p').forEach(p=>{const m=document.createElement('mark');m.className='hl';while(p.firstChild)m.append(p.firstChild);p.append(m)});
+$$('.tabs a i').forEach((x,i)=>x.style.setProperty('--i',i));
+$$('.chron .ev').forEach((x,i)=>x.style.setProperty('--i',Math.min(i,5)));
+
+/* Kopfzeile: Buchstaben-Scramble */
+const scramble=el=>{const fin=el.textContent,abc='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜabcdefghijklmnopqrstuvwxyz';el.setAttribute('aria-label',fin);const t0=performance.now(),D=1100;
+const step=t=>{const p=Math.min(1,(t-t0)/D);el.textContent=[...fin].map((c,i)=>c===' '||i/fin.length<p*1.15-.1?c:abc[Math.random()*abc.length|0]).join('');if(p<1)requestAnimationFrame(step);else el.textContent=fin};requestAnimationFrame(step)};
+
+/* Bilder: Raster schärft sich, Parallax */
+const hio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');hio.unobserve(e.target)}}),{threshold:.25});
+$$('.ht').forEach(h=>{hio.observe(h);if(!h.closest('.chron,.evd'))h.classList.add('px')});
+const cio2=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#car').classList.add('on');cio2.disconnect()}},{threshold:.15});cio2.observe($('#car'));
+
+/* Scroll: Parallax */
+const pxs=$$('.px');let raf=0;
+const frame=()=>{raf=0;if(!on)return;const H=innerHeight;
+pxs.forEach(h=>{const r=h.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const c=(r.top+r.height/2-H/2)/H;h.firstElementChild.style.setProperty('--py',(c*-0.16*r.height).toFixed(1)+'px')});};
+addEventListener('scroll',()=>{if(!raf&&on)raf=requestAnimationFrame(frame)},{passive:true});
+
+/* Seitenwechsel beim Springen */
+const turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true');turn.innerHTML='<span class="tp"></span><span class="tt"></span><span class="tb"></span>';document.body.append(turn);
+const secInfo={start:['1','Titelseite','var(--cr)'],ueberblick:['2','Überblick','var(--cy)'],geschichte:['3','Geschichte','var(--pk)'],vergleich:['4','Kriterien','var(--ye)'],nutzwert:['5','Rechner','var(--li)'],fazit:['6','Fazit','var(--mi)'],quellen:['Letzte','Kolophon','var(--pe)']};
+let busy=false;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||!on||busy||e.metaKey||e.ctrlKey)return;const id=a.getAttribute('href').slice(1),tg=document.getElementById(id);if(!tg)return;
+e.preventDefault();busy=true;const s=tg.closest('.sec')||tg;const inf=secInfo[s.id]||secInfo.start;
+turn.querySelector('.tp').textContent=inf[0]==='Letzte'?'Letzte Seite':'Seite '+inf[0];turn.querySelector('.tt').textContent=tg.closest('.sec')&&tg!==s&&tg.id.startsWith('k')?tg.querySelector('.cap').textContent.split(' · ')[0]:inf[1];turn.querySelector('.tb').style.background=inf[2];
+turn.className='turn';void turn.offsetWidth;turn.classList.add('a');
+setTimeout(()=>{root.style.scrollBehavior='auto';tg.scrollIntoView({block:'start'});history.replaceState(null,'','#'+id);requestAnimationFrame(()=>{root.style.scrollBehavior='';turn.className='turn';void turn.offsetWidth;turn.classList.add('b');setTimeout(()=>{turn.className='turn';busy=false},750)})},560)},true);
+
+/* Schalter */
+$('#motBtn').addEventListener('click',()=>setMo(!on));
+setMo(on);
+}
+</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement,prog=$('#progTxt');
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+/* Kamerafahrt: von flach über die Bahn, seitlich an der Walze vorbei, frontal auf die Seite */
+const KEYS=[
+ {t:0,  rx:-58,ry:0,  tx:0,   ty:520,tz:-260,oy:0},
+ {t:.28,rx:-30,ry:-38,tx:120, ty:300,tz:-700,oy:0},
+ {t:.46,rx:-12,ry:-16,tx:40,  ty:120,tz:-380,oy:.2},
+ {t:.64,rx:-2, ry:-3, tx:0,   ty:60, tz:280, oy:.28},
+ {t:1,  rx:0,  ry:0,  tx:0,   ty:0,  tz:0,   oy:.5}];
+const cam=t=>{const K=window.__P3K||KEYS;let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[i],b=K[i+1],k=sm((t-a.t)/(b.t-a.t));const o={};for(const n of['rx','ry','tx','ty','tz','oy'])o[n]=lerp(a[n],b[n],k);return o};
+let fid=0;
+const makePress=(host,makeCopy,H)=>{
+  const N=4,Lh=Math.min(2*H,2400),Send=2*H;
+
+  const p=document.createElement('div');p.className='p3';
+  p.innerHTML=`<div class="tone"><div class="cam"><div class="world">
+   <div class="pl ph" style="top:${-Lh}px;height:${Lh}px"><div class="strip"></div><div class="lit"></div></div>
+   <div class="pl pv"><div class="strip"></div><div class="lit"></div></div>
+   <div class="rl r0" style="left:-15%;width:130%;transform:translate3d(0,-22px,-22px)"></div>
+   <div class="rl" style="left:25%;width:110%;transform:translate3d(0,-26px,-420px)"></div>
+   <div class="rl" style="left:35%;width:110%;transform:translate3d(0,-26px,-900px)"></div>
+   <div class="rl" style="left:45%;width:110%;transform:translate3d(0,-26px,-1500px)"></div>
+  </div></div></div><div class="warm"></div><div class="vig"></div><div class="grain"></div>`;
+  host.append(p);
+  const strips=[...p.querySelectorAll('.strip')];
+  const one=makeCopy();one.style.height=H+'px';
+  strips.forEach(s=>{for(let i=0;i<N;i++)s.append(one.cloneNode(true))});let lastB=-1;
+  const world=p.querySelector('.world'),warm=p.querySelector('.warm'),lits=p.querySelectorAll('.lit'),rls=p.querySelectorAll('.rl'),vig=p.querySelector('.vig'),grain=p.querySelector('.grain');
+  let gk=0;
+  return {el:p,H,render(t,S,speed){
+    const W=innerWidth,VH=host.clientHeight||innerHeight,c=cam(t);
+    world.style.transformOrigin=`${W/2}px ${c.oy*VH}px 0`;
+    world.style.transform=`translate3d(${c.tx.toFixed(1)}px,${c.ty.toFixed(1)}px,${c.tz.toFixed(1)}px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg)`;
+    const Se=Send+(((S-Send)%H)+H)%H;
+    strips[1].style.transform=`translate3d(0,${(-Se).toFixed(1)}px,0)`;
+    strips[0].style.transform=`translate3d(0,${(-(Se-Lh)).toFixed(1)}px,0)`;
+    const bv=Math.min(7,Math.round(speed/4));if(bv!==lastB){lastB=bv;strips.forEach(x=>x.style.filter=bv?`blur(${bv}px)`:'none')}
+    const end=sm((t-.7)/.3);
+    warm.style.opacity=(1-end).toFixed(3);
+    lits.forEach(l=>l.style.opacity=1-end);vig.style.opacity=1-end;grain.style.opacity=(.1*(1-end)).toFixed(3);
+    gk=(gk+1)%8;grain.style.transform=`translate(${(gk*37)%60-30}px,${(gk*53)%60-30}px)`;
+    rls.forEach(r=>{r.style.opacity=1-sm((t-.55)/.25);r.style.setProperty('--rp',((S*.7)%10)+'px')});
+  },destroy(){p.remove()}};
+};
+const copyOf=(srcNodes,H)=>()=>{const one=document.createElement('div');one.className='page';one.style.overflow='hidden';
+  srcNodes.forEach(c=>{const k=c.cloneNode(true);k.removeAttribute&&k.removeAttribute('id');k.querySelectorAll&&k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));one.append(k)});
+  const h1=one.querySelector('.mast h1');if(h1&&h1.getAttribute('aria-label'))h1.textContent=h1.getAttribute('aria-label');
+  one.querySelectorAll('.rv,.sh').forEach(x=>x.classList.add('in'));one.querySelectorAll('.ht').forEach(x=>x.classList.add('on'));return one};
+
+/* ---------- Intro ---------- */
+let running=false;
+const frontNodes=()=>[...$('.page').children].filter(c=>!(c.classList&&(c.classList.contains('sec')||c.classList.contains('pressrun')||c.classList.contains('cutline'))));
+const intro=(fixedT)=>{if(running)return;running=true;
+  root.style.scrollBehavior='auto';scrollTo(0,0);root.classList.add('prs');
+  const H=Math.ceil($('.fold').getBoundingClientRect().bottom+scrollY+30);
+  const ov=document.createElement('div');ov.className='press';ov.setAttribute('aria-hidden','true');document.body.append(ov);
+  const P=makePress(ov,copyOf(frontNodes(),H),H);root.classList.remove('pre');
+  const hint=document.createElement('span');hint.className='hint';hint.textContent='Klicken zum Überspringen';P.el.append(hint);
+  const T=4600,D=H*7,e=x=>1-Math.pow(1-x,2.6);
+  let done=false;let t0=0;
+  const finish=()=>{if(done)return;done=true;ov.style.transition='opacity .4s ease';ov.style.opacity='0';root.classList.remove('prs');
+    setTimeout(()=>{P.destroy();ov.remove();running=false;root.style.scrollBehavior='';window.__pressDone=true;dispatchEvent(new Event('chkr-press-done'))},420);prog.textContent='0% gelesen';dispatchEvent(new Event('scroll'))};
+  if(fixedT!=null){window.__p3render=t=>{const S=3*H+D*(1-e(t));P.render(t,S,Math.min(30,D*2.6*Math.pow(1-t,1.6)/T*16*.9))};window.__p3render(fixedT);return}
+  ov.addEventListener('click',finish);addEventListener('keydown',finish,{once:true});ov.addEventListener('wheel',finish,{passive:true});ov.addEventListener('touchstart',finish,{passive:true});
+  const frame=now=>{if(done)return;const t=Math.min(1,(now-t0)/T);
+    const S=3*H+D*(1-e(t)),v=D*2.6*Math.pow(1-t,1.6)/T; /* px pro ms */
+    P.render(t,S,v*16*.9);
+    prog.textContent=`Presse läuft, ${fmt(16200*Math.pow(1-t,1.6))} Exemplare pro Stunde`;
+    if(t<1)requestAnimationFrame(frame);else{prog.textContent='Druck fertig';setTimeout(finish,200)}};
+  P.render(0,3*H+D,30);
+  const imgs=[...new Set([...ov.querySelectorAll('img')].map(i=>i))].slice(0,40);
+  const warm=Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...imgs.map(i=>i.decode?i.decode().catch(()=>0):0)]),new Promise(r=>setTimeout(r,1500))]);
+  warm.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(done)return;t0=performance.now();requestAnimationFrame(frame)})))};
+window.__press=intro;
+
+const go=()=>{if(root.classList.contains('mo')&&!location.hash&&!window.__noPress)intro();else{root.classList.remove('pre');window.__pressDone=true;dispatchEvent(new Event('chkr-press-done'))}};
+Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(go);
+
+/* ---------- Presse mitten im Heft (Scroll) ---------- */
+const run=$('#pressrun');
+if(run){
+  const stage=run.querySelector('.prstage'),lab=run.querySelector('.prlab'),cnt=$('#prCount');
+  let P=null,lastS=null,bt=0;
+  const build=()=>{if(P)P.destroy();const H=Math.ceil(innerHeight*1.05);P=makePress(stage,copyOf([$('#vergleich')],H),H);P.el.style.zIndex=1;lastS=null};
+  const e=x=>1-Math.pow(1-x,2.2);
+  const frame=()=>{if(!root.classList.contains('mo'))return;const r=run.getBoundingClientRect();
+    if(r.top>innerHeight*1.5||r.bottom<-50){if(P&&r.bottom<-50)stage.style.visibility='hidden';return}
+    if(!P)build();
+    const p=Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));
+    const t=Math.min(1,p/.9),H=P.H,D=H*6,S=3*H+D*(1-e(t));
+    const dv=lastS==null?0:Math.abs(S-lastS);lastS=S;
+    P.render(t,S,Math.min(30,dv*.25));
+    clearTimeout(bt);bt=setTimeout(()=>P&&P.render(t,S,0),130);
+    lab.style.opacity=Math.max(0,1-t*2.4);cnt.textContent=fmt(16200*Math.pow(1-t,1.2));
+    stage.style.visibility=p>=.999?'hidden':'visible'};
+  let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;frame()})},{passive:true});
+  addEventListener('resize',()=>{if(P){build();frame()}});
+  new MutationObserver(()=>frame()).observe(root,{attributes:true,attributeFilter:['class']});
+  frame();
+  const pre=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{if(!P&&root.classList.contains('mo')){build();P.render(0,3*P.H+P.H*6,0)}},{timeout:3000});
+  if(window.__pressDone)pre();else addEventListener('chkr-press-done',pre,{once:true});
+}
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+const init3d=()=>{
+const canvas=document.getElementById('scale3d');const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.VSMShadowMap;
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(r),.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,.05,100);
+const key=new THREE.DirectionalLight(0xfff4e6,2.2);key.position.set(2.5,7,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-3.2,right:3.2,top:3.2,bottom:-3.2,near:1,far:20});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=10;key.shadow.blurSamples=12;sc.add(key);
+/* Hintergrund = Farbe der Kachel, damit die Nachbearbeitung deckend rechnen kann */
+const setBg=()=>{const c=getComputedStyle(canvas.closest('.panel')).backgroundColor.match(/[\d.]+/g)||[245,245,247];const dk=(+c[0]+ +c[1]+ +c[2])/3<128;const g=document.createElement('canvas');g.width=4;g.height=256;const gx=g.getContext('2d');const lg=gx.createLinearGradient(0,0,0,256);if(dk){lg.addColorStop(0,'#38393d');lg.addColorStop(.6,'#2a2b2e');lg.addColorStop(1,'#1f2022')}else{lg.addColorStop(0,'#f3efe6');lg.addColorStop(.62,'#e6e0d3');lg.addColorStop(1,'#d8d1c2')}gx.fillStyle=lg;gx.fillRect(0,0,4,256);const tx=new THREE.CanvasTexture(g);tx.colorSpace=THREE.SRGBColorSpace;sc.background=tx;sc.backgroundIntensity=dk?1.5:1.3;ground.material.opacity=dk?.5:.24;dirty=true};
+const rimR=new THREE.PointLight(0xd98a80,6,8,1.6);rimR.position.set(-3,1.2,-1.6);sc.add(rimR);
+const rimB=new THREE.PointLight(0x8fb0d4,7,8,1.6);rimB.position.set(3,1.2,-1.6);sc.add(rimB);
+
+/* prozedurale Feinstruktur für Käse */
+const noiseTex=(w,fn)=>{const c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d');const d=x.createImageData(w,w);for(let i=0;i<w*w;i++){const v=fn(i%w,(i/w)|0);d.data[i*4]=v[0];d.data[i*4+1]=v[1];d.data[i*4+2]=v[2];d.data[i*4+3]=255}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const val=new Float32Array(64*64).map(()=>rnd());const sm=(x,y)=>{const xi=Math.floor(x)&63,yi=Math.floor(y)&63,xf=x-Math.floor(x),yf=y-Math.floor(y);const a=val[yi*64+xi],b=val[yi*64+((xi+1)&63)],c=val[((yi+1)&63)*64+xi],d=val[((yi+1)&63)*64+((xi+1)&63)];const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y)=>sm(x,y)*.5+sm(x*2.1,y*2.1)*.25+sm(x*4.3,y*4.3)*.15+sm(x*9,y*9)*.1;
+const bumpP=noiseTex(256,(x,y)=>{const v=fbm(x/8,y/8)*200+rnd()*55;return[v,v,v]});bumpP.repeat.set(3,3);
+const colP=noiseTex(256,(x,y)=>{const n=fbm(x/22,y/22);return[236+n*14,196+n*16,96+n*22]});colP.colorSpace=THREE.SRGBColorSpace;
+const colR=noiseTex(256,(x,y)=>{const n=fbm(x/10,y/10),m=rnd()*.15;return[188+n*45-m*60,128+n*42-m*50,48+n*25]});colR.colorSpace=THREE.SRGBColorSpace;colR.repeat.set(2,2);
+const bumpR=noiseTex(256,(x,y)=>{const v=fbm(x/5,y/5)*170+rnd()*85;return[v,v,v]});bumpR.repeat.set(2,2);
+const mats={
+paste:new THREE.MeshPhysicalMaterial({color:0xffe9a8,map:colP,bumpMap:bumpP,bumpScale:.6,roughness:.58,sheen:.35,sheenColor:new THREE.Color(0xfff2c4),sheenRoughness:.6,clearcoat:.06,clearcoatRoughness:.5}),
+hole:new THREE.MeshPhysicalMaterial({color:0xcf9f3a,bumpMap:bumpP,bumpScale:.2,roughness:.22,clearcoat:.35,clearcoatRoughness:.35,sheen:.2,sheenColor:new THREE.Color(0xffefb5)}),
+rind:new THREE.MeshPhysicalMaterial({map:colR,bumpMap:bumpR,bumpScale:1.6,roughness:.72,sheen:.15,sheenColor:new THREE.Color(0xffe2a0)})};
+
+/* Waage */
+const steel=new THREE.MeshPhysicalMaterial({color:0xc4c4cc,metalness:1,roughness:.14,clearcoat:.4,clearcoatRoughness:.12});
+const brushed=new THREE.MeshPhysicalMaterial({color:0xcfcfd4,metalness:1,roughness:.32});
+const dark=new THREE.MeshPhysicalMaterial({color:0x1d1d20,metalness:.6,roughness:.35,clearcoat:.5});
+const root=new THREE.Group();sc.add(root);
+const lathe=(pts,m,seg=96)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg),m);
+const base=lathe([[0,-1.52],[1.02,-1.52],[1.06,-1.49],[1.06,-1.44],[1.0,-1.40],[.72,-1.36],[.5,-1.24],[.3,-1.17],[.14,-1.12],[.09,-1.05],[0,-1.05]],steel);root.add(base);
+const ring=lathe([[0,-1.39],[.98,-1.39],[.98,-1.38],[0,-1.38]],dark);root.add(ring);
+const post=lathe([[0,-1.06],[.075,-1.06],[.06,-.9],[.05,1.7],[.065,1.78],[0,1.86]],steel,48);root.add(post);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.24}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.521;ground.receiveShadow=true;root.add(ground);
+const sh=document.createElement('canvas');sh.width=sh.height=128;const sx=sh.getContext('2d');const gr=sx.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=gr;sx.fillRect(0,0,128,128);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(5.6,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.53;root.add(shadow);
+const piv=new THREE.Group();piv.position.y=1.74;root.add(piv);
+const beamG=new THREE.CylinderGeometry(.028,.028,3.5,24);beamG.rotateZ(Math.PI/2);piv.add(new THREE.Mesh(beamG,steel));
+const hub=new THREE.Mesh(new THREE.SphereGeometry(.1,48,32),steel);piv.add(hub);
+const needle=lathe([[0,.05],[.035,.08],[0,.62]],steel,24);piv.add(needle);
+[-1.75,1.75].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.045,24,16),steel);e.position.x=x;piv.add(e)});
+const up=new THREE.Vector3(0,1,0);
+const strut=(a,b)=>{const d=new THREE.Vector3().subVectors(b,a);const s=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,d.length(),8),brushed);s.position.copy(a).addScaledVector(d,.5);s.quaternion.setFromUnitVectors(up,d.clone().normalize());return s};
+const bowl=(col)=>{const pts=[];for(let i=0;i<=24;i++){const u=i/24;pts.push([.02+u*.72,Math.pow(u,2.4)*.17])}pts.push([.75,.17],[.755,.19],[.745,.195]);for(let i=24;i>=0;i--){const u=i/24;pts.push([Math.max(0,.02+u*.72-.025),Math.pow(u,2.4)*.17+.025])}return lathe(pts,new THREE.MeshPhysicalMaterial({color:col,metalness:1,roughness:.2,clearcoat:.6,clearcoatRoughness:.1}))};
+const PY=-1.48;
+const mkPan=(x,col)=>{const h=new THREE.Group();h.position.x=x;piv.add(h);for(let k=0;k<3;k++){const a=k/3*Math.PI*2+Math.PI/6;h.add(strut(new THREE.Vector3(0,0,0),new THREE.Vector3(Math.cos(a)*.72,PY+.17,Math.sin(a)*.72)))}const b=bowl(col);b.position.y=PY;h.add(b);const slot=new THREE.Group();slot.position.y=PY+.025;h.add(slot);return {h,slot}};
+const pans=[mkPan(-1.75,0xb4645b),mkPan(1.75,0x5a7fa8)];
+
+/* Modelle laden */
+const fit=(obj,size)=>{const box=new THREE.Box3().setFromObject(obj);const s=new THREE.Vector3();box.getSize(s);const k=size/Math.max(s.x,s.z);obj.scale.multiplyScalar(k);const b2=new THREE.Box3().setFromObject(obj);const c=new THREE.Vector3();b2.getCenter(c);obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;return obj};
+/* Objekt so anheben, dass es bei jeder Drehung über der Schalenfläche bleibt */
+const bowlY=rad=>{const u=Math.min(1,Math.max(0,(rad-.02)/.72));return Math.pow(u,2.4)*.17};
+const rest=w=>{w.updateMatrixWorld(true);let lift=0;const v=new THREE.Vector3();w.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;const st=Math.max(1,Math.floor(p.count/4000));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const need=bowlY(Math.hypot(v.x,v.z))+.004-v.y;if(need>lift)lift=need}});w.position.y+=lift};
+const ld=new GLTFLoader();
+const loadB64=(u,cb)=>fetch(u).then(r=>r.text()).then(s=>{const bin=atob(s.trim());const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);ld.parse(u8.buffer,'',cb,e=>console.error(e))}).catch(e=>console.error(e));
+loadB64('3d/cheese.glb.txt',g=>{const m=g.scene;m.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];const nm=ms.map(x=>mats[x.name]||mats.paste);o.material=Array.isArray(o.material)?nm:nm[0]}});
+  const w=new THREE.Group();w.add(fit(m,.82));w.rotation.y=1.2;rest(w);shadows(w);pans[0].slot.add(w);dirty=true});
+loadB64('3d/chip.glb.txt',g=>{const m=g.scene;m.traverse(o=>{if(o.isMesh&&o.material){o.material.envMapIntensity=1.2}});const w=new THREE.Group();const tilt=new THREE.Group();tilt.add(fit(m,.8));tilt.rotation.x=.3;w.add(tilt);rest(w);shadows(w);pans[1].slot.add(w);dirty=true});
+
+const shadows=o=>o.traverse(m=>{if(m.isMesh&&m!==ground&&m!==shadow){m.castShadow=true;m.receiveShadow=true}});
+let cur=0,vis=false,dirty=true;shadows(root);setBg();
+new MutationObserver(()=>requestAnimationFrame(setBg)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-ed']});addEventListener('chkr-ed',()=>requestAnimationFrame(setBg));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg);
+/* Nachbearbeitung: Umgebungsverdeckung, leichter Glanz, Farbkorrektur */
+const comp=new EffectComposer(r);comp.addPass(new RenderPass(sc,cam));
+comp.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uBg:{value:new THREE.Vector3(.96,.96,.97)}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform sampler2D tDiffuse;uniform float uTime;uniform vec3 uBg;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 col=c.rgb;float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.12);col=(col-.5)*1.06+.5;col*=vec3(1.012,1.0,.985);col=mix(col,col*col*(3.-2.*col),.18);vec2 q=vUv-.5;col*=1.-dot(q,q)*.22;col+=(h(vUv*vec2(1024.)+uTime)-.5)*.012;gl_FragColor=vec4(clamp(col,0.,1.),1.);}'});
+comp.addPass(grade);new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(canvas);
+const frame=()=>{const vf=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2));const dist=Math.max(4.4/vf,5.7/(vf*cam.aspect))+.8;cam.position.set(0,2.9,dist);cam.lookAt(0,-.05,0)};
+const tick=t=>{const tg=window.__scaleTarget||0;cur+=(tg-cur)*(RM?1:.06);piv.rotation.z=cur+(RM?0:Math.sin(t*1.6)*.005);pans.forEach(p=>p.h.rotation.z=-piv.rotation.z);if(!RM){pans[0].slot.rotation.y=Math.sin(t*.45)*.55;pans[1].slot.rotation.y=Math.sin(t*.4+1)*.45;root.rotation.y=Math.sin(t*.3)*.2}};
+const rs=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;r.setSize(w,h,false);comp.setPixelRatio(r.getPixelRatio());comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();frame();dirty=true};new ResizeObserver(rs).observe(canvas);
+const loop=t=>{requestAnimationFrame(loop);if(!vis)return;if(window.__maxFrames!==undefined){if(window.__maxFrames<=0)return;window.__maxFrames--}if(RM&&!dirty&&Math.abs((window.__scaleTarget||0)-cur)<1e-4)return;tick(t/1000);grade.uniforms.uTime.value=(t/1000)%100;comp.render();dirty=false};requestAnimationFrame(loop);
+};
+let started3d=false;const start3d=()=>{if(started3d)return;started3d=true;(window.requestIdleCallback||((f)=>setTimeout(f,200)))(()=>init3d(),{timeout:1500})};
+if(window.__pressDone)start3d();else addEventListener('chkr-press-done',start3d,{once:true});
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();start3d()}},{rootMargin:'1200px'}).observe(document.getElementById('scale3d'));
+</script></body>
 </html>
